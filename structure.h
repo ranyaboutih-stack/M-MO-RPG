@@ -8,6 +8,9 @@ typedef struct{
     int armeActive; 
     int ligne; 
     int colonne;  
+    int armeAntiqueTrouvee; // 0 = non trouvée, 1 = trouvée
+    int tresorTrouve; // 0 = pas de trésor, 1 = trésor trouvé !
+    int peutTeleporter; // 0 = normal, 1 = peut sauter n'importe où !
 }Joueur; //fiche idd d un joueur  
 
 typedef struct{
