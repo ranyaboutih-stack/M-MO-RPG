@@ -1,18 +1,12 @@
-# Nom de l'exécutable final
-TARGET = jeu.exe
-
-# Liste des fichiers source
-SRCS = main.c plateau.c menu.c logique.c score.c
-
-# Compilateur
 CC = gcc
+CFLAGS = -Wall
+EXEC = jeu.exe
+SRC = main.c plateau.c menu.c logique.c score.c
 
-# Règle par défaut : compile tout
-all: $(TARGET)
+all: $(EXEC)
 
-$(TARGET): $(SRCS)
-	$(CC) $(SRCS) -o $(TARGET)
+$(EXEC): $(SRC)
+	$(CC) $(CFLAGS) $(SRC) -o $(EXEC)
 
-# Règle pour nettoyer les fichiers inutiles
 clean:
-	del /f $(TARGET)
+	del $(EXEC)
