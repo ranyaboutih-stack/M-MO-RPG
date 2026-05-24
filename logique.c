@@ -74,3 +74,19 @@ void executerTotem(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur heros[], 
         }
     }
 }
+// Renvoie 1 si le joueur est bloqué (plus aucune case cachée accessible) sinon 0
+int estBloque(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], int ligne, int colonne) {
+    // si le joueur n'est pas encore sur le plateau il n'est pas bloqué car impossible
+    if (ligne < 0 || ligne >= TAILLE_PLATEAU || colonne < 0 || colonne >= TAILLE_PLATEAU) {
+        return 0;
+    }
+
+    // on vérifie les 4 directions, s'il y a au moins UNE CASE cachée = il n'est pas bloqué.
+    if (ligne > 0 && grille[ligne - 1][colonne].estCachee == 1) return 0; // Haut
+    if (ligne < TAILLE_PLATEAU - 1 && grille[ligne + 1][colonne].estCachee == 1) return 0; // Bas
+    if (colonne > 0 && grille[ligne][colonne - 1].estCachee == 1) return 0; // Gauche
+    if (colonne < TAILLE_PLATEAU - 1 && grille[ligne][colonne + 1].estCachee == 1) return 0; // Droite
+
+    // Si on arrive ici, c'est qu'aucune case n'est cachée
+    return 1;
+}
