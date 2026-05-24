@@ -47,13 +47,10 @@ void initialisation(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU]) {
 }
  
 // afficherPlateau : affiche la grille et la position du joueur
-
 void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel) {
- 
-    // nettoyage de l'écran (adapté Windows / Linux pour plus de propreté)
     #ifdef _WIN32
         system("cls");
-        SetConsoleOutputCP(65001); // force l'UTF-8 après le cls sur Windows
+        SetConsoleOutputCP(65001); 
     #else
         system("clear");
     #endif
@@ -62,24 +59,20 @@ void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel
     printf("       TOUR DE : %s\n", jActuel.pseudo);
     printf("========================================\n\n");
  
-    // numéro de colonnes pour aider les joueurs à se repérer
-    printf("     ");
-    for (int c = 0; c < TAILLE_PLATEAU; c++) printf("  %d  ", c);
-    printf("\n     ");
-    for (int c = 0; c < TAILLE_PLATEAU; c++) printf("-----");
-    printf("\n");
+    // Bordure haute du plateau (on a retiré les chiffres 0 1 2 3 4)
+    printf("  +------+------+------+------+------+\n");
  
     for (int l = 0; l < TAILLE_PLATEAU; l++) {
-        printf("  %d |", l); // numéro de ligne à gauche
+        // Bordure gauche (parfaitement alignée avec le '+' du dessus)
+        printf("  |"); 
  
         for (int c = 0; c < TAILLE_PLATEAU; c++) {
- 
-            // 1er cas: Le joueur est sur cette case -> lettre de son pseudo en vert gras
+            // Le joueur est sur la case
             if (jActuel.ligne == l && jActuel.colonne == c) {
-                // On met 2 espaces à la fin car une lettre est plus fine qu'un emoji
+                // On met DEUX espaces à la fin car une lettre est plus fine qu'un emoji !
                 printf(" \033[1;32m[%c]\033[0m  |", jActuel.pseudo[0]);
             }
-            // 2e cas: case révélée
+            // Les cases révélées
             else if (grille[l][c].estCachee == 0) {
                 if      (strcmp(grille[l][c].typeContenu, "tresor")         == 0) printf(" [💰] |");
                 else if (strcmp(grille[l][c].typeContenu, "zombie")         == 0) printf(" [🧟] |");
@@ -92,15 +85,16 @@ void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel
                 else if (strcmp(grille[l][c].typeContenu, "dague_sommeil")  == 0) printf(" [🔪] |");
                 else if (strcmp(grille[l][c].typeContenu, "portail")        == 0) printf(" [🌀] |");
                 else if (strcmp(grille[l][c].typeContenu, "totem")          == 0) printf(" [🗿] |");
-                else if (strcmp(grille[l][c].typeContenu, "estvide")        == 0) printf(" [  ] |"); 
+                else if (strcmp(grille[l][c].typeContenu, "estvide")        == 0) printf(" [  ] |"); // On met 2 espaces pour simuler la largeur d'un emoji
             }
-            // 3e cas: brouillard de guerre
+            // Brouillard de guerre
             else {
                 printf(" \033[90m[🎴]\033[0m |");
             }
         }
-        // bordure basse de la ligne
+        // Bordure 
         printf("\n  +------+------+------+------+------+\n");
     }
     printf("\n");
 }
+
