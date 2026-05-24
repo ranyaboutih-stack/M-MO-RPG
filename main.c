@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
-#include <unistd.h> // La bibliothèque Linux pour faire des pauses
+#include <unistd.h> // la bibliothèque linux pour faire des pauses "sleep"
 
 #include "menu.h"
 #include "structure.h"
@@ -10,7 +10,7 @@
 #include "logique.h"
 #include "score.h"
 
-// Petite fonction pratique pour vider le clavier et éviter que les scanf partent en vrille
+// mini fonction pratique pour vider le clavier et éviter que les scanf partent en cacahuete
 void videScanf() {
     char c;
     while ((c = getchar()) != '\n' && c != EOF);
@@ -20,12 +20,13 @@ void videScanf() {
 int lancerPartie() {
     time_t debut = time(NULL); // On lance le chrono pour les stats de fin
 
+
     afficherHistorique();
 
     int nbJoueurs;
     int s;
 
-    // --- ETAPE 1 : MENU ET CHOIX DES JOUEURS ---
+    // etape 1: menu et choix des joueurs
     do {
         printf("Combien d'aventuriers entrent dans le donjon ? (2 a 4) : ");
         s = scanf("%d", &nbJoueurs);
@@ -36,10 +37,10 @@ int lancerPartie() {
         }
     } while (nbJoueurs < 2 || nbJoueurs > 4);
 
-    // --- ETAPE 2 : CREATION DE L'EQUIPE ---
-    Joueur mesHeros[4]; // Tableau qui va contenir nos joueurs
+    // etape 2: creation de l'equipe
+    Joueur mesHeros[4]; // TAb qui va contenir nos joueurs
 
-    // Positions de départ (les 4 bords du plateau)
+    // positions de départ (les 4 bords du plateau)
     int lignesDepart[4]   = {-1, TAILLE_PLATEAU, 2, 2};
     int colonnesDepart[4] = {2, 2, -1, TAILLE_PLATEAU};
 
@@ -48,7 +49,7 @@ int lancerPartie() {
         scanf("%s", mesHeros[i].pseudo);
         videScanf();
 
-        // On initialise l'inventaire du joueur à zéro
+        // initialisation de l'inventaire du joueur à zéro
         mesHeros[i].armeAntiqueTrouvee = 0;
         mesHeros[i].tresorTrouve       = 0;
         mesHeros[i].peutTeleporter     = 0;
@@ -58,7 +59,7 @@ int lancerPartie() {
 
     printf("\n--- L'equipe est prete ! Le jeu commence ! ---\n");
     
-    // Explication des quêtes de chacun
+    // expkication des quêtes de chacun
     char *nomsArmes[4]       = {"Epee de feu [🗡️]", "Baton de controle [⚡]", "Grimoire [📖]", "Dague de sommeil [🔪]"};
     char *nomsClasses[4]     = {"Guerrier", "Ranger", "Magicien", "Voleur"};
     char *armesRecherchees[4]= {"epee_feu", "baton_controle", "grimoire", "dague_sommeil"};
@@ -69,24 +70,23 @@ int lancerPartie() {
     }
     printf("Objectif de victoire : Trouver son arme antique + au moins un Tresor [💰] !\n\n");
 
-    // --- ETAPE 3 : PREPARATION DU PLATEAU ---
+    // etape 3 : preparation du plateau
     Case laGrille[TAILLE_PLATEAU][TAILLE_PLATEAU];
     initialisation(laGrille);
     afficherMenuAccueil();
 
     int jeuTermine = 0;
-    int tourActuel = 0; // On commence par le Joueur 1 (indice 0)
+    int tourActuel = 0; // on commence par le joueur 1 (indice 0)
 
-    // --- ETAPE 4 : LA BOUCLE DU JEU ---
-    // Cette boucle tourne tant que personne n'a gagné
+    // etape 4 : la boucle du jeu (elle tourne tant que personne n'a gagné)
     while (jeuTermine == 0) {
-        int finDeTour = 0; // Par défaut, le tour du joueur continue !
+        int finDeTour = 0; // par défaut, le tour du joueur continue
 
         printf("\n====================================\n");
         printf(" C'est au tour de %s !\n", mesHeros[tourActuel].pseudo);
         printf("====================================\n");
 
-        // Le joueur choisit avec quelle arme il avance
+        // le joueur choisit avec quelle arme il  veut avance
         mesHeros[tourActuel].armeActive = choisirArme();
         printf("%s s'equipe de l'arme n°%d...\n", mesHeros[tourActuel].pseudo, mesHeros[tourActuel].armeActive);
 
@@ -95,7 +95,7 @@ int lancerPartie() {
         int direction = 0;
         int vientDeSeTeleporter = 0;
 
-        // --- CAS PARTICULIER : LE PORTAIL MAGIQUE ---
+        // cas particulier (le portail magique)
         if (mesHeros[tourActuel].peutTeleporter == 1) {
             int l_temp, c_temp;
             int s_l, s_c;
@@ -116,15 +116,15 @@ int lancerPartie() {
 
             mesHeros[tourActuel].ligne = l_temp;
             mesHeros[tourActuel].colonne = c_temp;
-            mesHeros[tourActuel].peutTeleporter = 0; // Il a utilisé son portail
+            mesHeros[tourActuel].peutTeleporter = 0; // il a utilisé son portail
             vientDeSeTeleporter = 1;
         }
 
-        // --- DEPLACEMENT NORMAL (S'il ne s'est pas téléporté) ---
+        // deplacement normal (s'il ne s'est pas teleporte)
         if (vientDeSeTeleporter == 0) {
             int mouvementValide = 0;
             do {
-                // Si le joueur est encore en dehors du plateau, on le force à entrer
+                // si le joueur est encore en dehors du plateau, on le force à entrer
                 if (mesHeros[tourActuel].ligne == -1) {
                     printf("\n%s est au Nord. Entree automatique vers le Bas.\n", mesHeros[tourActuel].pseudo);
                     direction = 2;
@@ -138,7 +138,7 @@ int lancerPartie() {
                     printf("\n%s est a l'Est. Entree automatique vers la Gauche.\n", mesHeros[tourActuel].pseudo);
                     direction = 3;
                 } else {
-                    // Le joueur est sur le plateau, il choisit sa direction
+                    // le joueur est sur le plateau, il choisit sa direction
                     printf("\n--- OU VEUX-TU ALLER ? ---\n");
                     printf("1: Haut ^ | 2: Bas v | 3: Gauche < | 4: Droite >\n");
                     printf("0: Sauvegarder et quitter\n");
@@ -151,17 +151,17 @@ int lancerPartie() {
                     if (check != 1) { 
                         direction = -1; 
                     } else if (choix == 0) { 
-                        // Option de sauvegarde
+                        // pour sauvegarder
                         printf("🏳️ %s a abandonne ! Les autres joueurs remportent la victoire.\n", mesHeros[tourActuel].pseudo);
                         sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 1);
                         printf("Partie sauvegardee. A bientot !\n");
-                        return; // On quitte le jeu proprement
+                        return 3 ; // on quitte le jeu proprement
                     } else { 
                         direction = choix; 
                     }
                 }
 
-                // Vérification des murs (pour ne pas sortir du plateau)
+                // verif des murs (pour pas sortir du plateau)
                 if(direction == 1){ // Haut
                     if(mesHeros[tourActuel].ligne > 0 || mesHeros[tourActuel].ligne == TAILLE_PLATEAU) {
                         mesHeros[tourActuel].ligne--; mouvementValide = 1;
@@ -190,11 +190,11 @@ int lancerPartie() {
             printf("👣 %s avance d'une case...\n", mesHeros[tourActuel].pseudo);
         }
         
-        // 🐧 VERSION LINUX DE LA PAUSE ! 🐧
-        usleep(2000000); // L'ordinateur fait une pause de 2 000 000 microsecondes (2 secondes)
+        // version linux de la pause
+        usleep(2000000); // L'ordi fait une pause de 2 000 000 microsecondes (=2 secondes)
 
-        // --- ETAPE 5 : ON DECOUVRE LA CASE ---
-        // On vérifie que le joueur est bien DANS le plateau avant de révéler
+        // etape 5 : on decouvre la case 
+        // verif que le joueur est bien DANS le plateau avant de révéler
         if (mesHeros[tourActuel].ligne >= 0 && mesHeros[tourActuel].ligne < TAILLE_PLATEAU &&
             mesHeros[tourActuel].colonne >= 0 && mesHeros[tourActuel].colonne < TAILLE_PLATEAU) {
 
@@ -204,58 +204,58 @@ int lancerPartie() {
 
             char *typeCase = laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu;
 
-            // ⚔️ CAS 1 : C'EST UN MONSTRE
+            // 1er cas : c un monstre
             if (strcmp(typeCase, "basilic") == 0 || strcmp(typeCase, "zombie") == 0 ||
                 strcmp(typeCase, "troll") == 0   || strcmp(typeCase, "harpie") == 0) {
 
                 printf("😱 OH NON ! Un monstre se cache ici !\n");
-                // On fait appel à notre super fonction de combat
+                // on fait appel a notre fonction de combat
                 int aGagne = resoudreCombat(typeCase, mesHeros[tourActuel].armeActive);
 
                 if (aGagne == 1) {
                     printf("🎉 BRAVO ! Tu as repousse le %s ! (La carte reste en place)\n", typeCase);
-                    // ON NE VIDE PLUS LA CASE ! Elle reste un monstre pour toujours.
-                    finDeTour = 0; // Il a survécu, IL CONTINUE DE JOUER !
+                    // On ne vide plus la case, elle reste un monstre pour toujours
+                    finDeTour = 0; // il a survécu, il continue de jouer
                 } else {
                     printf("AIE ! Ton arme est inefficace. Tu es mort...\n");
-                    // Punition : retour à la case départ
+                    // retour a la case depart
                     mesHeros[tourActuel].ligne   = lignesDepart[tourActuel];
                     mesHeros[tourActuel].colonne = colonnesDepart[tourActuel];
                     
                     printf(" Le brouillard magique recouvre le labyrinthe...\n");
-                    // On cache toutes les cases du plateau pour le jeu de mémoire
+                    // on cache toutes les case du plateau pour le jeu de memoire
                     for(int l = 0; l < TAILLE_PLATEAU; l++) {
                         for(int c = 0; c < TAILLE_PLATEAU; c++) {
                             laGrille[l][c].estCachee = 1;
                         }
                     }
-                    finDeTour = 1; // IL EST MORT -> FIN DE SON TOUR, AU SUIVANT !
+                    finDeTour = 1; // il est mort -> fin de son tour -> au suivant
                 }
             }
-            // 💰 CAS 2 : C'EST UN TRESOR
+            // cas 2 : c un tresor
             else if(strcmp(typeCase, "tresor") == 0) {
                 printf("💰 JACKPOT ! %s a trouve un coffre au tresor !\n", mesHeros[tourActuel].pseudo);
                 mesHeros[tourActuel].tresorTrouve = 1;
                 
-                // On vérifie s'il a aussi son arme (Condition de victoire)
+                // on vérif s'il a aussi son arme (condition de victoire)
                 if(mesHeros[tourActuel].armeAntiqueTrouvee == 1){
                     printf("🏆 VICTOIRE ! %s possede son arme ET un tresor !\n", mesHeros[tourActuel].pseudo);
                     jeuTermine = 1;
                 } else { 
                     printf("Garde-le precieusement, mais il te manque encore ton arme antique !\n"); 
                 }
-                finDeTour = 0; // Il a trouvé un objet, IL CONTINUE DE JOUER !
+                finDeTour = 0; // il a trouvé un objet, il continue de jouer
             }
-            // 🗡️ CAS 3 : C'EST UNE ARME ANTIQUE
+            // 3e cas c une arme antique
             else if(strcmp(typeCase, "epee_feu") == 0 || strcmp(typeCase, "baton_controle") == 0 ||
                     strcmp(typeCase, "grimoire") == 0  || strcmp(typeCase, "dague_sommeil") == 0) {
 
-                // Est-ce que c'est SON arme ?
+                // est-ce que c'est SON arme ?
                 if (strcmp(typeCase, armesRecherchees[tourActuel]) == 0) {
                     printf("✨ MAGNIFIQUE ! %s a trouve son arme legendaire !\n", mesHeros[tourActuel].pseudo);
                     mesHeros[tourActuel].armeAntiqueTrouvee = 1;
                     
-                    // A-t-il déjà un trésor ?
+                    // a-t-il déjà un trésor ?
                     if (mesHeros[tourActuel].tresorTrouve == 1) {
                         printf("🏆 VICTOIRE TOTALE ! %s a tout trouve, le donjon est vaincu !\n", mesHeros[tourActuel].pseudo);
                         jeuTermine = 1;
@@ -265,15 +265,15 @@ int lancerPartie() {
                 } else { 
                     printf("Dommage, c'est l'arme d'un autre aventurier. Tu la laisses sur place.\n"); 
                 }
-                finDeTour = 0; // Quoi qu'il arrive, s'il n'est pas mort, IL CONTINUE DE JOUER !
+                finDeTour = 0; // quoi qu'il arrive, s'il est pas mort,il continue de jouer
             }
-            // 🌀 CAS 4 : C'EST UN PORTAIL MAGIQUE
+            // 4e cas : c un portail magique
             else if(strcmp(typeCase, "portail") == 0) {
                 printf("🌀 WOUAH ! Un Portail Magique ! Tu pourras te teleporter au prochain deplacement !\n");
                 mesHeros[tourActuel].peutTeleporter = 1;
-                finDeTour = 0; // IL CONTINUE DE JOUER !
+                finDeTour = 0; // il continue de jouer
             }
-            // 🗿 CAS 5 : C'EST LE TOTEM DE TRANSMUTATION
+            // 5e cas : c le totem de transmutation
             else if(strcmp(typeCase, "totem") == 0) {
                 executerTotem(laGrille, mesHeros, tourActuel);
                 finDeTour = 1; 
@@ -281,22 +281,21 @@ int lancerPartie() {
             
             else {
                 printf("Ouf, la voie est libre. Il n'y a plus rien ici.\n");
-                finDeTour = 0; // IL CONTINUE DE JOUER !
+                finDeTour = 0; // il continue de jouer
             }
         } else {
-            finDeTour = 0; // Le joueur est au bord, son tour continue pour qu'il entre
+            finDeTour = 0; // le joueur est au bord, son tour continue pour qu'il entre
         }
 
-        // --- CHANGEMENT DE JOUEUR ---
-        // On ne passe au joueur suivant QUE si la variable finDeTour est passée à 1 (c'est-à-dire : s'il est mort)
+        // changement de joueur (on passe au joueur suivant que si la variable finDeTour est passée à 1 (donc s'il est mort))
         if (jeuTermine == 0 && finDeTour == 1) {
             tourActuel = (tourActuel + 1) % nbJoueurs;
         }
-    } // Fin du While (Le jeu boucle ici tant qu'il n'y a pas de gagnant)
+    } // fin du while (le jeu boucle ici tant qu'il n'y a pas de gagnant)
 
-    // --- ETAPE 6 : FIN DE PARTIE ET STATISTIQUES ---
+    // 6e etape : fin partie et stats
     printf("\n--- TOUTES LES CARTES SONT REVELEES ! ---\n");
-    // On dévoile tout le plateau pour que les perdants voient où étaient leurs objets
+    // on dévoile tout le plateau pour que les perdants voient où étaient leurs objets
     for(int l = 0; l < TAILLE_PLATEAU; l++) {
         for(int c = 0; c < TAILLE_PLATEAU; c++) {
             laGrille[l][c].estCachee = 0;
@@ -306,24 +305,23 @@ int lancerPartie() {
     afficherPlateau(laGrille, mesHeros[0]);
     printf("\n🏆 Bravo a %s pour sa victoire ecrasante ! --- FIN DE LA PARTIE ---\n", mesHeros[tourActuel].pseudo);
 
-    // Calcul du temps passé à jouer
+    // calcul du temps passé à jouer
     time_t fin = time(NULL);
     double duree = difftime(fin, debut);
     int minutes  = (int)duree / 60;
     int secondes = (int)duree % 60;
     printf("\n⏱️ Temps de la manche : %d min %d sec.\n", minutes, secondes);
 
-    // On sauvegarde le gagnant dans notre fichier score.txt
-    // On sauvegarde le gagnant dans notre fichier score.txt
+    // on sauvegarde le gagnant dans notre fichier score.txt
     sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 0);
 
-    // --- ETAPE 7 : LE MENU DE FIN ---
+    // etape 7 : menu de fin
     int choixRejouer = 0;
     int checkRejouer;
     do {
         printf("\n--- QUE VOULEZ-VOUS FAIRE MAINTENANT ? ---\n");
-        printf("1. Rejouer la revanche avec la meme equipe\n");
-        printf("2. Retour au menu principal (nouvelle partie)\n");
+        printf("1. Rejouer \n");
+        printf("2. Retour au menu principal \n");
         printf("3. Quitter le jeu et aller dormir\n");
         printf("Votre choix : ");
         

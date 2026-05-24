@@ -9,7 +9,7 @@ typedef struct {
     int victoires;
 } Historique;
 
-// Affiche les scores au début du jeu
+// affiche les scores au debut du jeu
 void afficherHistorique() {
     FILE *f = fopen("score.txt", "r");
     if (f == NULL) return; 
@@ -24,7 +24,7 @@ void afficherHistorique() {
     fclose(f);
 }
 
-// Sauvegarde à la fin
+// sauvegarde a la fin
 void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[], int aAbandonne) {
     Historique tousLesScores[100];
     int nbInscrits = 0;
@@ -43,12 +43,12 @@ void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[], int 
             if (strcmp(heros[i].pseudo, tousLesScores[j].pseudo) == 0) {
                 tousLesScores[j].parties += 1;
                 
-                // --- NOUVELLE LOGIQUE DE VICTOIRE ---
+                // nouvelle logique de victoire
                 if (aAbandonne == 1) {
-                    // Si abandon, tous les autres gagnent
+                    // si abandon, tous les autres gagnent
                     if (strcmp(heros[i].pseudo, pseudoGagnant) != 0) tousLesScores[j].victoires += 1;
                 } else {
-                    // Si victoire normale, seul le gagnant gagne
+                    // si victoire normale, seul le gagnant gagne
                     if (strcmp(heros[i].pseudo, pseudoGagnant) == 0) tousLesScores[j].victoires += 1;
                 }
                 
@@ -60,7 +60,7 @@ void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[], int 
             strcpy(tousLesScores[nbInscrits].pseudo, heros[i].pseudo);
             tousLesScores[nbInscrits].parties = 1;
             
-            // --- NOUVELLE LOGIQUE POUR LES NOUVEAUX JOUEURS ---
+            // nouvelle logique pour les nouveaux joueurs
             int v = 0;
             if (aAbandonne == 1 && strcmp(heros[i].pseudo, pseudoGagnant) != 0) v = 1;
             else if (aAbandonne == 0 && strcmp(heros[i].pseudo, pseudoGagnant) == 0) v = 1;
