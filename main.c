@@ -89,7 +89,7 @@ int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
         mesHeros[tourActuel].armeActive = choisirArme();
         if (mesHeros[tourActuel].armeActive == 0) {
             printf("🏳️ %s a abandonne !\n", mesHeros[tourActuel].pseudo);
-            saved_scores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 1);
+            sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 1);
             return 3;
         }
         printf("%s s'equipe de l'arme n°%d...\n", mesHeros[tourActuel].pseudo, mesHeros[tourActuel].armeActive);
