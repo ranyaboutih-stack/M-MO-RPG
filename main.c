@@ -319,8 +319,8 @@ void lancerPartie() {
     int checkRejouer;
     do {
         printf("\n--- QUE VOULEZ-VOUS FAIRE MAINTENANT ? ---\n");
-        printf("1. Rejouer la revanche avec la meme equipe\n");
-        printf("2. Retour au menu principal (nouvelle partie)\n");
+        printf("1. Rejouer \n");
+        printf("2. Retour au menu principal \n");
         printf("3. Quitter le jeu et aller dormir\n");
         printf("Votre choix : ");
         
