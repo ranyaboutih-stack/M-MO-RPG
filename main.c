@@ -16,49 +16,50 @@ void videScanf() {
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-// Fonction principale qui gère tout le déroulement d'une partie
-int lancerPartie() {
+// notre fonction principale qui gère tout le déroulement d'une partie
+    int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
     time_t debut = time(NULL); // On lance le chrono pour les stats de fin
-
-
-    afficherHistorique();
-
-    int nbJoueurs;
     int s;
+    int nbJoueurs = *p_nbJoueurs; // Copie locale pour ne pas avoir à modifier la suite de ton code
 
-    // etape 1: menu et choix des joueurs
-    do {
-        printf("Combien d'aventuriers entrent dans le donjon ? (2 a 4) : ");
-        s = scanf("%d", &nbJoueurs);
-        videScanf();
-        if(s != 1 || nbJoueurs < 2 || nbJoueurs > 4) {
-            printf("Erreur : il faut taper un chiffre entre 2 et 4.\n");
-            nbJoueurs = 0;
+    // etape 1 et 2: menu et choix des joueurs (UNIQUEMENT SI NOUVELLE EQUIPE)
+    if (memeEquipe == 0) {
+        afficherHistorique();
+
+        do {
+            printf("Combien d'aventuriers entrent dans le donjon ? (2 a 4) : ");
+            s = scanf("%d", &nbJoueurs);
+            videScanf();
+            if(s != 1 || nbJoueurs < 2 || nbJoueurs > 4) {
+                printf("Erreur : il faut taper un chiffre entre 2 et 4.\n");
+                nbJoueurs = 0;
+            }
+        } while (nbJoueurs < 2 || nbJoueurs > 4);
+
+        *p_nbJoueurs = nbJoueurs; // On met à jour le pointeur pour le main()
+
+        for(int i = 0; i < nbJoueurs; i++){
+            printf("\nJoueur %d, quel est ton pseudo ? : ", i+1);
+            scanf("%s", mesHeros[i].pseudo);
+            videScanf();
         }
-    } while (nbJoueurs < 2 || nbJoueurs > 4);
+    }
 
-    // etape 2: creation de l'equipe
-    Joueur mesHeros[4]; // TAb qui va contenir nos joueurs
-
-    // positions de départ (les 4 bords du plateau)
+        
+    // REINITIALISATION (Même équipe ou pas, on doit vider l'inventaire tout replacer replacer) 
     int lignesDepart[4]   = {-1, TAILLE_PLATEAU, 2, 2};
     int colonnesDepart[4] = {2, 2, -1, TAILLE_PLATEAU};
 
     for(int i = 0; i < nbJoueurs; i++){
-        printf("\nJoueur %d, quel est ton pseudo ? : ", i+1);
-        scanf("%s", mesHeros[i].pseudo);
-        videScanf();
-
-        // initialisation de l'inventaire du joueur à zéro
         mesHeros[i].armeAntiqueTrouvee = 0;
         mesHeros[i].tresorTrouve       = 0;
         mesHeros[i].peutTeleporter     = 0;
         mesHeros[i].ligne              = lignesDepart[i];
         mesHeros[i].colonne            = colonnesDepart[i];
     }
-
     printf("\n--- L'equipe est prete ! Le jeu commence ! ---\n");
-    
+
+        
     // expkication des quêtes de chacun
     char *nomsArmes[4]       = {"Epee de feu [🗡️]", "Baton de controle [⚡]", "Grimoire [📖]", "Dague de sommeil [🔪]"};
     char *nomsClasses[4]     = {"Guerrier", "Ranger", "Magicien", "Voleur"};
@@ -342,11 +343,16 @@ int lancerPartie() {
 
 }
 
-// Le vrai point de départ de notre programme
+// le vrai point de départ de notre programme
 int main() {
-    int choix;
+    int choix = 2; // "retour au menu principal" pour le tout 1er lancement
+    int nbJoueurs = 0;
+    Joueur mesHeros[4];
     do {
-        choix = lancerPartie(); // La fonction nous dit ce qu'elle veut faire
+        // si on rejoue une partie, memeEquipe = 1, sinon 0
+        int memeEquipe = (choix == 1) ? 1 : 0; 
+        
+        choix = lancerPartie(memeEquipe, &nbJoueurs, mesHeros); 
     } while (choix == 1 || choix == 2); 
 
     printf("\nMerci d'avoir joue ! A la revoyure !\n");
