@@ -16,7 +16,7 @@
 void initialisation(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU]) {
  
     // Liste des contenus à répartir aléatoirement (Adapté pour 5x5 = 25 cases)
-    char *objets[25] = { // on laisse 25 ici car le tableau a 25 éléments
+    char *objets[NB_CASES] = { // on laisse 25 ici car le tableau a 25 éléments
     "basilic", "zombie", "troll", "harpie",
     "basilic", "zombie", "troll", "harpie",
     "basilic", "zombie", "troll", "harpie",

@@ -333,7 +333,7 @@ int lancerPartie() {
             choixRejouer = 0;
         }
     } while(choixRejouer == 0);
-    return checkRejouer ;
+    return choixRejouer;
 
 }
 
