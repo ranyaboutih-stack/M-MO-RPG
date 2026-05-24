@@ -63,7 +63,7 @@ void lancerPartie() {
     printf("\n--- L'equipe est prete ! Le jeu commence ! ---\n");
     printf("\n🛡️ RAPPEL DES MISSIONS :\n");
  
-    char *nomsArmes[NB_JOUEURS_MAX]    = {"Epee de feu [🗡️]", "Baton de controle [🪄]", "Grimoire [📖]", "Dague de sommeil [🔪]"};
+    char *nomsArmes[NB_JOUEURS_MAX]    = {"Epee de feu [🗡️]", "Baton de controle [🦯 ]", "Grimoire [📖]", "Dague de sommeil [🔪]"};
     char *nomsClasses[NB_JOUEURS_MAX]  = {"Guerrier", "Ranger", "Magicien", "Voleur"};
     char *armesRecherchees[NB_JOUEURS_MAX] = {"epee_feu", "baton_controle", "grimoire", "dague_sommeil"};
  
@@ -196,13 +196,13 @@ void lancerPartie() {
                 int aGagne = resoudreCombat(typeCase, mesHeros[tourActuel].armeActive);
  
                 if(aGagne == 1){
-                    printf("⚔️ BRAVO ! Tu as vaincu le %s !\n", typeCase);
+                    printf(" BRAVO ! Tu as vaincu le %s !\n", typeCase);
                     strcpy(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "estvide");
                 } else {
-                    printf("☠️ AIE ! Ton arme est inefficace. Tu es mort...\n");
+                    printf(" AIE ! Ton arme est inefficace. Tu es mort...\n");
                     mesHeros[tourActuel].ligne   = lignesDepart[tourActuel];
                     mesHeros[tourActuel].colonne = colonnesDepart[tourActuel];
-                    printf("🌫️ Le brouillard recouvre le labyrinthe...\n");
+                    printf(" Le brouillard recouvre le labyrinthe...\n");
                     for(int l = 0; l < TAILLE_PLATEAU; l++)
                         for(int c = 0; c < TAILLE_PLATEAU; c++)
                             laGrille[l][c].estCachee = 1;

@@ -1,8 +1,2 @@
-Ranya 3 2
-Sarah 4 0
-Rayan 1 0
-2 1 0
-1 1 0
-SAFA 1 0
-SARAH 1 1
-TERMOUL 1 0
+Q 1 0
+S 1 0

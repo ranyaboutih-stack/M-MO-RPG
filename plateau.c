@@ -92,7 +92,7 @@ void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel
  
                 // Armes antiques
                 else if (strcmp(grille[l][c].typeContenu, "epee_feu")      == 0) printf(" [🗡️] ");
-                else if (strcmp(grille[l][c].typeContenu, "baton_controle")== 0) printf(" [🪄] ");
+                else if (strcmp(grille[l][c].typeContenu, "baton_controle")== 0) printf(" [🦯 ] ");
                 else if (strcmp(grille[l][c].typeContenu, "grimoire")      == 0) printf(" [📖] ");
                 else if (strcmp(grille[l][c].typeContenu, "dague_sommeil") == 0) printf(" [🔪] ");
  
