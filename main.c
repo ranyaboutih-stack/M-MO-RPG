@@ -2,368 +2,313 @@
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
-
 #ifdef _WIN32
-#include <windows.h> // Ne sera lu que si on est sur Windows !
+#include <windows.h>
 #endif
-
 #include "menu.h"
 #include "structure.h"
 #include "plateau.h"
 #include "logique.h"
 #include "score.h"
-
-
-
-int main(){
+ 
+// Vide le buffer clavier après chaque scanf pour éviter les boucles infinies
+void videScanf() {
+    char c;
+    while ((c = getchar()) != '\n' && c != EOF);
+}
+ 
+// Lance une partie complète et retourne le nom du gagnant
+void lancerPartie() {
     time_t debut = time(NULL);
-    afficherHistorique();
+ 
     #ifdef _WIN32
-    SetConsoleOutputCP(65001); // Active l'UTF-8 uniquement sur Windows
+    SetConsoleOutputCP(65001); // Force l'UTF-8 en tout premier pour les emojis
     #endif
-    int nbJoueurs ; 
-    int nbMorts = 0; // Compteur pour savoir si toute l'équipe a perdu
-
-    //  demande le nombre de joueur 
-    do{
-        printf("Combien d'aventuriers sont prets a entrer dans le donjon ? (Entre 2 et 4):");
-        scanf("%d", &nbJoueurs);
-        if(nbJoueurs < 2 || nbJoueurs > 4) {
-            printf("Erreur : Il faut entre 2 et 4 joueurs !\n");
+ 
+    afficherHistorique();
+ 
+    int nbJoueurs;
+    int s;
+ 
+    // --- ETAPE 1 : CHOIX DU NOMBRE DE JOUEURS ---
+    do {
+        printf("Combien d'aventuriers entrent dans le donjon ? (%d a %d) : ", NB_JOUEURS_MIN, NB_JOUEURS_MAX);
+        s = scanf("%d", &nbJoueurs);
+        videScanf();
+        if(s != 1 || nbJoueurs < NB_JOUEURS_MIN || nbJoueurs > NB_JOUEURS_MAX) {
+            printf("Erreur : entrez un chiffre entre %d et %d.\n", NB_JOUEURS_MIN, NB_JOUEURS_MAX);
+            nbJoueurs = 0;
         }
-    }while (nbJoueurs < 2 || nbJoueurs > 4);
-
-    // je créer l'equipe 
-
-    Joueur mesHeros[4]; // Je cree un tableau de 4 cases. Chaque case contient toutes les infos d'un joueur (pseudo, ligne, colonne...).(je creer donc 1 joueurs ans chaque case)
-
-    for(int i = 0 ; i<nbJoueurs ; i++){
-        printf("\nJoueurs %d , quel est ton pseudo ? : ", i+1); 
-        scanf("%s", mesHeros[i].pseudo); // // On range le pseudo dans la structure
+    } while (nbJoueurs < NB_JOUEURS_MIN || nbJoueurs > NB_JOUEURS_MAX);
+ 
+    // --- ETAPE 2 : CREATION DE L'EQUIPE ---
+    Joueur mesHeros[NB_JOUEURS_MAX];
+ 
+    // Positions de départ symétriques autour du plateau 5x5
+    int lignesDepart[NB_JOUEURS_MAX]   = {-1, TAILLE_PLATEAU, 2, 2};
+    int colonnesDepart[NB_JOUEURS_MAX] = {2, 2, -1, TAILLE_PLATEAU};
+ 
+    for(int i = 0; i < nbJoueurs; i++){
+        printf("\nJoueur %d, quel est ton pseudo ? : ", i+1);
+        scanf("%s", mesHeros[i].pseudo);
+        videScanf();
+ 
         mesHeros[i].armeAntiqueTrouvee = 0;
-        mesHeros[i].tresorTrouve = 0;
-        mesHeros[i].peutTeleporter = 0;
-        // Placement autour du plateau de 5x5 (Symetrie radiale)
-
-        if(i==0){ // Joueur 1 : En haut au milieu
-            mesHeros[i].ligne = -1 ;  
-            mesHeros[i].colonne = 2 ; 
-        }
-        else if(i==1){ // Joueur 2 : En bas au milieu
-            mesHeros[i].ligne =  5 ; 
-            mesHeros[i].colonne = 2 ; 
-        }
-        else if(i==2){ // Joueur 3 : A gauche au milieu
-            mesHeros[i].ligne =  2 ; 
-            mesHeros[i].colonne = -1 ; 
-        }
-        else{ // Joueur 4 : A droite au milieu
-        
-            mesHeros[i].ligne =  2 ; 
-            mesHeros[i].colonne = 5 ;
-        }
+        mesHeros[i].tresorTrouve       = 0;
+        mesHeros[i].peutTeleporter     = 0;
+        mesHeros[i].ligne              = lignesDepart[i];
+        mesHeros[i].colonne            = colonnesDepart[i];
     }
+ 
     printf("\n--- L'equipe est prete ! Le jeu commence ! ---\n");
-
     printf("\n🛡️ RAPPEL DES MISSIONS :\n");
+ 
+    char *nomsArmes[NB_JOUEURS_MAX]    = {"Epee de feu [🗡️]", "Baton de controle [🪄]", "Grimoire [📖]", "Dague de sommeil [🔪]"};
+    char *nomsClasses[NB_JOUEURS_MAX]  = {"Guerrier", "Ranger", "Magicien", "Voleur"};
+    char *armesRecherchees[NB_JOUEURS_MAX] = {"epee_feu", "baton_controle", "grimoire", "dague_sommeil"};
+ 
     for(int i = 0; i < nbJoueurs; i++) {
-        if(i == 0) printf("- %s (Guerrier) cherche l'Epee de feu [🗡️]\n", mesHeros[i].pseudo);
-        if(i == 1) printf("- %s (Ranger) cherche le Baton de controle [🪄]\n", mesHeros[i].pseudo);
-        if(i == 2) printf("- %s (Magicien) cherche le Grimoire [📖]\n", mesHeros[i].pseudo);
-        if(i == 3) printf("- %s (Voleur) cherche la Dague de sommeil [🔪]\n", mesHeros[i].pseudo);
+        printf("- %s (%s) cherche %s\n", mesHeros[i].pseudo, nomsClasses[i], nomsArmes[i]);
     }
     printf("N'oubliez pas de trouver au moins un Tresor [💰] !\n\n");
-
-
-    Case laGrille[5][5]; // Je genere ma grille 
-    initialisation(laGrille); // Toutes les cartes sont bien cachees avec '?'
-    afficherMenuAccueil(); 
-
-    int jeuTermine = 0; // 0 = le jeu continue, 1 = quelqu'un a gagné
-    int tourActuel = 0; // Permet de savoir à qui c'est le tour (0 = Joueur 1, 1 = Joueur 2, etc.)
+ 
+    // --- ETAPE 3 : INITIALISATION DE LA GRILLE ---
+    Case laGrille[TAILLE_PLATEAU][TAILLE_PLATEAU];
+    initialisation(laGrille);
+    afficherMenuAccueil();
+ 
+    int jeuTermine = 0;
+    int tourActuel = 0;
+ 
+    // --- ETAPE 4 : BOUCLE PRINCIPALE DU JEU ---
     while (jeuTermine == 0){
         int finDeTour = 0;
-        // 1. Annonce du joueur
+ 
         printf("\n====================================\n");
         printf(" C'est au tour de %s !\n", mesHeros[tourActuel].pseudo);
         printf("====================================\n");
-
-        // 2. Le joueur choisit son arme avant de bouger
-        mesHeros[tourActuel].armeActive = choisirArme() ; 
+ 
+        mesHeros[tourActuel].armeActive = choisirArme();
         printf("%s s'equipe de l'arme n°%d...\n", mesHeros[tourActuel].pseudo, mesHeros[tourActuel].armeActive);
-
-        // 3. Afficher le plateau pour ce joueur
+ 
         afficherPlateau(laGrille, mesHeros[tourActuel]);
-
-
-        // 4. Le menu de déplacement (Entrée forcée selon le PDF)
+ 
         int direction = 0;
-        int vientDeSeTeleporter = 0; 
-
+        int vientDeSeTeleporter = 0;
+ 
+        // CAS SPECIAL : Teleportation via portail
         if (mesHeros[tourActuel].peutTeleporter == 1) {
             int l_temp, c_temp;
+            int s_l, s_c;
             printf("\n🌀 OU VEUX-TU TE TELEPORTER ? (Cases cachees uniquement)\n");
-            
-            // Boucle de sécurité anti-crash et anti-triche !
             do {
-                printf("Ligne (0-4) : ");
-                scanf("%d", &l_temp);
-                printf("Colonne (0-4) : ");
-                scanf("%d", &c_temp);
-                
-                if(l_temp < 0 || l_temp > 4 || c_temp < 0 || c_temp > 4) {
-                    printf("🚫 Erreur : Tu dois rester dans le donjon (0 a 4) !\n");
+                printf("Ligne (0-%d) : ", TAILLE_PLATEAU - 1);
+                s_l = scanf("%d", &l_temp); videScanf();
+                printf("Colonne (0-%d) : ", TAILLE_PLATEAU - 1);
+                s_c = scanf("%d", &c_temp); videScanf();
+                if (s_l != 1 || s_c != 1 || l_temp < 0 || l_temp >= TAILLE_PLATEAU || c_temp < 0 || c_temp >= TAILLE_PLATEAU) {
+                    printf("🚫 Erreur : entrez des chiffres entre 0 et %d !\n", TAILLE_PLATEAU - 1);
+                    l_temp = -1;
                 } else if (laGrille[l_temp][c_temp].estCachee == 0) {
-                    printf("🚫 Erreur : Cette case est deja revelee, choisis-en une cachee !\n");
+                    printf("🚫 Cette case est deja revelee, choisis-en une cachee !\n");
                 }
-            } while (l_temp < 0 || l_temp > 4 || c_temp < 0 || c_temp > 4 || laGrille[l_temp][c_temp].estCachee == 0);
-
-            // Une fois que les coordonnées sont validées, on déplace le joueur
+            } while (s_l != 1 || s_c != 1 || l_temp < 0 || l_temp >= TAILLE_PLATEAU || c_temp < 0 || c_temp >= TAILLE_PLATEAU || laGrille[l_temp][c_temp].estCachee == 0);
+ 
             mesHeros[tourActuel].ligne = l_temp;
             mesHeros[tourActuel].colonne = c_temp;
-            mesHeros[tourActuel].peutTeleporter = 0; 
+            mesHeros[tourActuel].peutTeleporter = 0;
             vientDeSeTeleporter = 1;
         }
-        // On met TOUTE la marche à pied à l'intérieur de ce if !
-        if (vientDeSeTeleporter == 0) { 
-            int mouvementValide = 0; // Notre fameuse variable de sécurité
-            
+ 
+        // CAS NORMAL : Deplacement a pied
+        if (vientDeSeTeleporter == 0) {
+            int mouvementValide = 0;
             do {
-                // 1. On détermine la direction (automatique si sur le bord, manuelle sinon)
                 if (mesHeros[tourActuel].ligne == -1) {
                     printf("\n%s est au Nord. Entree automatique vers le Bas.\n", mesHeros[tourActuel].pseudo);
-                    direction = 2; 
-                } 
-                else if (mesHeros[tourActuel].ligne == 5) {
+                    direction = 2;
+                } else if (mesHeros[tourActuel].ligne == TAILLE_PLATEAU) {
                     printf("\n%s est au Sud. Entree automatique vers le Haut.\n", mesHeros[tourActuel].pseudo);
-                    direction = 1; 
-                } 
-                else if (mesHeros[tourActuel].colonne == -1) {
+                    direction = 1;
+                } else if (mesHeros[tourActuel].colonne == -1) {
                     printf("\n%s est a l'Ouest. Entree automatique vers la Droite.\n", mesHeros[tourActuel].pseudo);
-                    direction = 4; 
-                } 
-                else if (mesHeros[tourActuel].colonne == 5) {
+                    direction = 4;
+                } else if (mesHeros[tourActuel].colonne == TAILLE_PLATEAU) {
                     printf("\n%s est a l'Est. Entree automatique vers la Gauche.\n", mesHeros[tourActuel].pseudo);
-                    direction = 3; 
-                } 
-                else {
+                    direction = 3;
+                } else {
                     printf("\n--- OU VEUX-TU ALLER ? ---\n");
                     printf("1: Haut ^ | 2: Bas v | 3: Gauche < | 4: Droite >\n");
-                    printf("0: Sauvegarder et quitter\n"); 
+                    printf("0: Sauvegarder et quitter\n");
                     printf("Ton choix : ");
-    
                     int choix;
-                    scanf("%d", &choix);
-
-                    if (choix == 0) {
-                        printf("Sauvegarde des scores en cours...\n");
-                        sauvegarderScores(mesHeros, nbJoueurs, "Aucun"); 
+                    int check = scanf("%d", &choix);
+                    videScanf();
+                    if (check != 1)     { direction = -1; }
+                    else if (choix == 0){ 
+                        printf("Sauvegarde en cours...\n");
+                        sauvegarderScores(mesHeros, nbJoueurs, "Aucun");
                         printf("Partie sauvegardee. A bientot !\n");
-                        return 0; 
-                    }
-                direction = choix; // C'est ici qu'on affecte le choix à la variable direction !
-                
+                        return;
+                    } else { direction = choix; }
                 }
-                // 2. On applique le mouvement et on vérifie les murs
-                if(direction == 1){ 
-                    if(mesHeros[tourActuel].ligne > 0 || mesHeros[tourActuel].ligne == 5) {
-                        mesHeros[tourActuel].ligne--; 
-                        mouvementValide = 1; // C'est bon, on valide et on sort de la boucle !
-                    } else {
-                        printf("🛑 Impossible ! Il y a un mur au Nord.\n");
-                    }
-                }
-                else if(direction == 2){ 
-                    if(mesHeros[tourActuel].ligne < 4 || mesHeros[tourActuel].ligne == -1) {
-                        mesHeros[tourActuel].ligne++; 
-                        mouvementValide = 1;
-                    } else {
-                        printf("🛑 Impossible ! Il y a un mur au Sud.\n");
-                    }
-                }
-                else if(direction == 3) { 
-                    if(mesHeros[tourActuel].colonne > 0 || mesHeros[tourActuel].colonne == 5) {
-                        mesHeros[tourActuel].colonne--; 
-                        mouvementValide = 1;
-                    } else {
-                        printf("🛑 Impossible ! Il y a un mur a l'Ouest.\n");
-                    }
-                }
-                else if(direction == 4){ 
-                    if(mesHeros[tourActuel].colonne < 4 || mesHeros[tourActuel].colonne == -1) {
-                        mesHeros[tourActuel].colonne++;
-                        mouvementValide = 1;
-                    } else {
-                        printf("🛑 Impossible ! Il y a un mur a l'Est.\n");
-                    }
-                } else {
-                    printf("🚫 Direction inconnue. Choisis 1, 2, 3 ou 4.\n");
-                }
-            } while (mouvementValide == 0); // Tant qu'on n'a pas validé un vrai mouvement, on reboucle !
+ 
+                if(direction == 1){ // Haut
+                    if(mesHeros[tourActuel].ligne > 0 || mesHeros[tourActuel].ligne == TAILLE_PLATEAU) {
+                        mesHeros[tourActuel].ligne--; mouvementValide = 1;
+                    } else { printf("🛑 Impossible ! Il y a un mur au Nord.\n"); }
+                } else if(direction == 2){ // Bas
+                    if(mesHeros[tourActuel].ligne < TAILLE_PLATEAU - 1 || mesHeros[tourActuel].ligne == -1) {
+                        mesHeros[tourActuel].ligne++; mouvementValide = 1;
+                    } else { printf("🛑 Impossible ! Il y a un mur au Sud.\n"); }
+                } else if(direction == 3){ // Gauche
+                    if(mesHeros[tourActuel].colonne > 0 || mesHeros[tourActuel].colonne == TAILLE_PLATEAU) {
+                        mesHeros[tourActuel].colonne--; mouvementValide = 1;
+                    } else { printf("🛑 Impossible ! Il y a un mur a l'Ouest.\n"); }
+                } else if(direction == 4){ // Droite
+                    if(mesHeros[tourActuel].colonne < TAILLE_PLATEAU - 1 || mesHeros[tourActuel].colonne == -1) {
+                        mesHeros[tourActuel].colonne++; mouvementValide = 1;
+                    } else { printf("🛑 Impossible ! Il y a un mur a l'Est.\n"); }
+                } else { printf("🚫 Direction inconnue. Choisis 1, 2, 3 ou 4.\n"); }
+            } while (mouvementValide == 0);
         }
-
+ 
         if (vientDeSeTeleporter == 1) {
             printf("✨ %s apparait magiquement sur la nouvelle case !\n", mesHeros[tourActuel].pseudo);
         } else {
             printf("👣 %s avance d'une case...\n", mesHeros[tourActuel].pseudo);
         }
-
-        if (mesHeros[tourActuel].ligne >= 0 && mesHeros[tourActuel].ligne < 5 && 
-            mesHeros[tourActuel].colonne >= 0 && mesHeros[tourActuel].colonne < 5) {
-            
-            // On retourne la carte !
+ 
+        // --- ETAPE 5 : RESOLUTION DES ACTIONS SUR LA CASE ---
+        if (mesHeros[tourActuel].ligne >= 0 && mesHeros[tourActuel].ligne < TAILLE_PLATEAU &&
+            mesHeros[tourActuel].colonne >= 0 && mesHeros[tourActuel].colonne < TAILLE_PLATEAU) {
+ 
             laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].estCachee = 0;
-            
-            // On réaffiche le plateau pour voir ce qui se cachait en dessous
             afficherPlateau(laGrille, mesHeros[tourActuel]);
-            
-            // verification du contenu de la case  
-
-            // 1. SI C'EST UN MONSTRE
-            if (strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "basilic") == 0 ||
-                strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "zombie") == 0 ||
-                strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "troll") == 0 ||
-                strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "harpie") == 0) {
-                
+ 
+            char *typeCase = laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu;
+ 
+            // ACTION A : MONSTRE
+            if (strcmp(typeCase, "basilic") == 0 || strcmp(typeCase, "zombie") == 0 ||
+                strcmp(typeCase, "troll") == 0   || strcmp(typeCase, "harpie") == 0) {
+ 
                 printf("😱 OH NON ! Un monstre se cache ici !\n");
-              
-                int aGagne = 0 ;// On part du principe que le joueur perd (0 = mort, 1 = survie)
-                char monstre[20];
-                strcpy(monstre, laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu); // On copie le nom
-                int arme = mesHeros[tourActuel].armeActive; // On récupère le numéro de l'arme
-
-                aGagne = resoudreCombat(monstre,arme) ; 
-
-
-                if(aGagne== 1){
-                    printf("⚔️ BRAVO ! Tu as utilise la bonne arme pour tuer le %s !\n", monstre);
-                    // Le monstre disparaît
+                int aGagne = resoudreCombat(typeCase, mesHeros[tourActuel].armeActive);
+ 
+                if(aGagne == 1){
+                    printf("⚔️ BRAVO ! Tu as vaincu le %s !\n", typeCase);
                     strcpy(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "estvide");
-                }
-                else {
+                } else {
                     printf("☠️ AIE ! Ton arme est inefficace. Tu es mort...\n");
-                    
-                    // 1. On le renvoie à sa position de départ en fonction de son numéro
-                    if(tourActuel == 0) { 
-                        mesHeros[tourActuel].ligne = -1; mesHeros[tourActuel].colonne = 2; 
-                    }
-                    else if(tourActuel == 1) { 
-                        mesHeros[tourActuel].ligne = 5; mesHeros[tourActuel].colonne = 2; 
-                    }
-                    else if(tourActuel == 2) { 
-                        mesHeros[tourActuel].ligne = 2; mesHeros[tourActuel].colonne = -1; 
-                    }
-                    else if(tourActuel == 3) { 
-                        mesHeros[tourActuel].ligne = 2; mesHeros[tourActuel].colonne = 5; 
-                    }
-
-                    // 2. On recache TOUT LE PLATEAU (La règle du Memory !)
+                    mesHeros[tourActuel].ligne   = lignesDepart[tourActuel];
+                    mesHeros[tourActuel].colonne = colonnesDepart[tourActuel];
                     printf("🌫️ Le brouillard recouvre le labyrinthe...\n");
-                    for(int l = 0; l < 5; l++) {
-                        for(int c = 0; c < 5; c++) {
-                            laGrille[l][c].estCachee = 1; 
-                        }
-                    }
-                    finDeTour = 1;
+                    for(int l = 0; l < TAILLE_PLATEAU; l++)
+                        for(int c = 0; c < TAILLE_PLATEAU; c++)
+                            laGrille[l][c].estCachee = 1;
                 }
+                finDeTour = 1;
             }
-            // 2. SI C'EST LE TRESOR
-            else if(strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "tresor") == 0) {
-                printf("💰 INCROYABLE ! %s a trouve le coffre au tresor ! C'EST GAGNE !\n", mesHeros[tourActuel].pseudo);
+            // ACTION B : TRESOR
+            else if(strcmp(typeCase, "tresor") == 0) {
+                printf("💰 INCROYABLE ! %s a trouve le coffre au tresor !\n", mesHeros[tourActuel].pseudo);
                 mesHeros[tourActuel].tresorTrouve = 1;
-                if(mesHeros[tourActuel].armeAntiqueTrouvee ==1){
-                    printf("VICTOIRE ! %s possede son arme ET un tresor. C'EST GAGNE !\n", mesHeros[tourActuel].pseudo);
-
-                    jeuTermine =1 ;
-                }
-                else{
-                    printf("Il ne te manque plus que ton arme antique pour gagner !\n");
-                }
-            
+                if(mesHeros[tourActuel].armeAntiqueTrouvee == 1){
+                    printf("🏆 VICTOIRE ! %s possede son arme ET un tresor !\n", mesHeros[tourActuel].pseudo);
+                    jeuTermine = 1;
+                } else { printf("Il te manque encore ton arme antique !\n"); }
+                finDeTour = 1;
             }
-            // 3. SI C'EST UNE ARME ANTIQUE
-            else if(strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "epee_feu") == 0 ||
-                     strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "baton_controle") == 0 ||
-                     strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "grimoire") == 0 ||
-                     strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "dague_sommeil") == 0) {
-
-                char armeRecherchee[20];
-                if(tourActuel == 0){
-                    strcpy(armeRecherchee, "epee_feu");
-                }
-                else if(tourActuel==1){
-                    strcpy(armeRecherchee, "baton_controle");
-                }
-                else if(tourActuel== 2){
-                    strcpy(armeRecherchee, "grimoire");
-                }
-                else{
-                    strcpy(armeRecherchee, "dague_sommeil");
-                }
-                // Est-ce que l'arme trouvée est bien LA SIENNE ?
-                if (strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, armeRecherchee) == 0) {
-                    printf("✨ MAGNIFIQUE ! %s a trouve SON arme antique : %s !\n", mesHeros[tourActuel].pseudo, armeRecherchee);
-                    mesHeros[tourActuel].armeAntiqueTrouvee = 1; // On note qu'il a son arme
-
-                    if (mesHeros[tourActuel].tresorTrouve == 1) { // S'il a AUSSI le trésor
-                        printf("🏆 VICTOIRE TOTALE ! %s possede son arme ET un tresor. C'EST GAGNE !\n", mesHeros[tourActuel].pseudo);
+            // ACTION C : ARME ANTIQUE
+            else if(strcmp(typeCase, "epee_feu") == 0 || strcmp(typeCase, "baton_controle") == 0 ||
+                    strcmp(typeCase, "grimoire") == 0  || strcmp(typeCase, "dague_sommeil") == 0) {
+ 
+                if (strcmp(typeCase, armesRecherchees[tourActuel]) == 0) {
+                    printf("✨ MAGNIFIQUE ! %s a trouve son arme antique !\n", mesHeros[tourActuel].pseudo);
+                    mesHeros[tourActuel].armeAntiqueTrouvee = 1;
+                    if (mesHeros[tourActuel].tresorTrouve == 1) {
+                        printf("🏆 VICTOIRE TOTALE ! %s a tout trouve !\n", mesHeros[tourActuel].pseudo);
                         jeuTermine = 1;
-                    }
-                    else{
-                        printf("Il ne te manque plus qu'un tresor pour gagner !\n");
-                    }
-                }
-                else{
-                    printf("Dommage, c'est l'arme antique d'un autre aventurier. Tu passes ton chemin...\n");
-                }
+                    } else { printf("Il te manque encore un tresor !\n"); }
+                } else { printf("Dommage, c'est l'arme d'un autre aventurier...\n"); }
+                finDeTour = 1;
             }
-            // 4. SI C'EST UN PORTAIL
-            else if(strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "portail") == 0) {
-                printf("🌀 PORTAIL MAGIQUE ! %s peut se teleporter n'importe ou au prochain tour !\n", mesHeros[tourActuel].pseudo);
-                mesHeros[tourActuel].peutTeleporter = 1; 
+            // ACTION D : PORTAIL
+            else if(strcmp(typeCase, "portail") == 0) {
+                printf("🌀 PORTAIL MAGIQUE ! Tu peux te teleporter au prochain tour !\n");
+                mesHeros[tourActuel].peutTeleporter = 1;
+                finDeTour = 1;
             }
-            // 5. SI C'EST UN TOTEM DE TRANSMUTATION
-
-            else if(strcmp(laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu, "totem") == 0) {
+            // ACTION E : TOTEM
+            else if(strcmp(typeCase, "totem") == 0) {
                 executerTotem(laGrille, mesHeros, tourActuel);
                 finDeTour = 1;
             }
-
-            // 6. SI C'EST VIDE
+            // ACTION F : CASE VIDE
             else {
                 printf("Ouf, la voie est libre.\n");
+                finDeTour = 1;
             }
+        } else {
+            finDeTour = 0; // Joueur encore dehors, son tour continue
         }
-
-
-
-
-        // --- FIN DU TOUR --- (Seulement si le jeu n'est pas terminé)
+ 
+        // --- CHANGEMENT DE JOUEUR ---
         if (jeuTermine == 0 && finDeTour == 1) {
-            tourActuel = tourActuel + 1;
-            if(tourActuel == nbJoueurs) {
-                tourActuel = 0; 
-            }
+            tourActuel = (tourActuel + 1) % nbJoueurs;
         }
-
     }
-    // Révélation finale de tout le plateau 
+ 
+    // --- ETAPE 6 : FIN DE PARTIE ---
     printf("\n--- TOUTES LES CARTES SONT REVELEES ! ---\n");
-    for(int l = 0; l < 5; l++) {
-        for(int c = 0; c < 5; c++) {
+    for(int l = 0; l < TAILLE_PLATEAU; l++)
+        for(int c = 0; c < TAILLE_PLATEAU; c++)
             laGrille[l][c].estCachee = 0;
-        }
-    }
-    // On affiche une dernière fois pour que tout le monde voie
-    afficherPlateau(laGrille, mesHeros[0]); 
-    printf("\nBravo à %s ! --- FIN DE LA PARTIE ---\n", mesHeros[tourActuel].pseudo);
-
+ 
+    afficherPlateau(laGrille, mesHeros[0]);
+    printf("\n🏆 Bravo a %s ! --- FIN DE LA PARTIE ---\n", mesHeros[tourActuel].pseudo);
+ 
     time_t fin = time(NULL);
     double duree = difftime(fin, debut);
-    int minutes = (int)duree / 60;
+    int minutes  = (int)duree / 60;
     int secondes = (int)duree % 60;
     printf("\n⏱️ Temps de la manche : %d min %d sec.\n", minutes, secondes);
+ 
     sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo);
+ 
+    // --- ETAPE 7 : OPTION REJOUER ---
+    int choixRejouer = 0;
+    int checkRejouer;
+    do {
+        printf("\n--- QUE VOULEZ-VOUS FAIRE ? ---\n");
+        printf("1. Rejouer avec les memes joueurs\n");
+        printf("2. Retour au menu principal (nouvelle partie)\n");
+        printf("3. Quitter le jeu\n");
+        printf("Votre choix : ");
+        checkRejouer = scanf("%d", &choixRejouer);
+        videScanf();
+        if(checkRejouer != 1 || choixRejouer < 1 || choixRejouer > 3) {
+            printf("🚫 Choix invalide, entrez 1, 2 ou 3.\n");
+            choixRejouer = 0;
+        }
+    } while(choixRejouer < 1 || choixRejouer > 3);
+ 
+    if(choixRejouer == 1) {
+        lancerPartie(); // Rejouer avec les memes joueurs (recursif)
+    } else if(choixRejouer == 2) {
+        lancerPartie(); // Nouvelle partie depuis le menu
+    }
+    // choixRejouer == 3 : on sort naturellement
+}
+ 
+int main(){
+    #ifdef _WIN32
+    SetConsoleOutputCP(65001); // Force l'UTF-8 en tout premier
+    #endif
+ 
+    afficherMenuAccueil();
+    lancerPartie();
+ 
+    printf("\nMerci d'avoir joue a CY-MEMO-RPG ! A bientot !\n");
     return 0;
-
 }

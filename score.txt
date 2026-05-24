@@ -4,3 +4,5 @@ Rayan 1 0
 2 1 0
 1 1 0
 SAFA 1 0
+SARAH 1 1
+TERMOUL 1 0

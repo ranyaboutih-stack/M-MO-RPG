@@ -1,80 +1,114 @@
 #include <stdio.h>
-#include <string.h> // pour strcpy
-#include <stdlib.h>  // Pour srand() et rand()
-#include <time.h>    // Pour time()
-#include "structure.h" // case et joueur
-#include "plateau.h" // les fonction 
-
-void initialisation(Case grille[5][5]){
-    // 1. On crée la liste de tout ce qu'on veut mettre dans le donjon (25 objets)
-    char *objets[25] = {
-        "basilic", "zombie", "troll", "harpie",
-        "basilic", "zombie", "troll", "harpie",
-        "tresor", "tresor", // <--- LA VIRGULE MAGIQUE EST ICI !
-        "epee_feu", "baton_controle", "grimoire", "dague_sommeil",
-        "portail", "totem", "totem", 
-        "estvide", "estvide", "estvide", "estvide",
-        "estvide", "estvide", "estvide", "estvide" // (Pas besoin de virgule au tout dernier)
-    };
+#include <string.h>  // pour strcpy, strcmp
+#include <stdlib.h>  // pour srand(), rand(), system()
+#include <time.h>    // pour time()
+#ifdef _WIN32
+#include <windows.h> // SetConsoleOutputCP — uniquement sur Windows
+#endif
+#include "structure.h"
+#include "plateau.h"
+ 
+// ============================================================
+// initialisation : mélange et place les 25 objets sur la grille
+// ============================================================
+void initialisation(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU]) {
+ 
+    // Liste des 25 contenus (NB_CASES = 25) à répartir aléatoirement
+    char *objets[NB_CASES] = {
+    "basilic", "zombie", "troll", "harpie",
+    "basilic", "zombie", "troll", "harpie",
+    "basilic", "zombie", "troll", "harpie",
+    "basilic", "zombie", "troll", "harpie",
+    "tresor", "tresor",
+    "epee_feu", "baton_controle", "grimoire", "dague_sommeil",
+    "portail", "totem", "totem"
+};
+ 
+    // Mélange de Fisher-Yates pour garantir un ordre aléatoire
     srand(time(NULL));
-    for (int i = 0; i < 25; i++) { // on melange la liste 
-        int j = rand() % 25;
-        char *temp = objets[i];
-        objets[i] = objets[j];
-        objets[j] = temp;
+    for (int i = NB_CASES - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        char *temp  = objets[i];
+        objets[i]   = objets[j];
+        objets[j]   = temp;
     }
-
-    int k = 0 ; // On remplit la grille avec les objets mélangés
-    for (int l = 0; l < 5; l++) {
-        for (int c = 0; c < 5; c++) {
+ 
+    // Remplissage de la grille avec les objets mélangés
+    int k = 0;
+    for (int l = 0; l < TAILLE_PLATEAU; l++) {
+        for (int c = 0; c < TAILLE_PLATEAU; c++) {
             strcpy(grille[l][c].typeContenu, objets[k]);
-            grille[l][c].estCachee = 1; // Au début, tout est caché sous un '?'
+            grille[l][c].estCachee = 1; // Tout est caché au départ
             k++;
         }
     }
 }
-
-void afficherPlateau(Case grille[5][5], Joueur jActuel){
-    printf("\n ------le donjon-----\n"); 
-    for(int l=0 ; l<5; l++){
-        for(int c=0 ; c<5 ; c++){ // on parcours la crille de jeu 
-            // 1. On vérifie si le JOUEUR est sur cette case
-            if(jActuel.ligne == l && jActuel.colonne == c){
-                // On affiche la première lettre de son pseudo en Majuscule
-                // On met des étoiles pour bien le voir : *S*
-                printf("[%c]", jActuel.pseudo[0]);
+ 
+// ============================================================
+// afficherPlateau : affiche la grille et la position du joueur
+// ============================================================
+void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel) {
+ 
+    // Nettoyage de l'écran (adapté Windows / Linux)
+    #ifdef _WIN32
+        system("cls");
+        SetConsoleOutputCP(65001); // Force l'UTF-8 après le cls sur Windows
+    #else
+        system("clear");
+    #endif
+ 
+    // En-tête du tour
+    printf("\n====================================\n");
+    printf("   TOUR DE : %s\n", jActuel.pseudo);
+    printf("====================================\n\n");
+ 
+    // Numéros de colonnes pour s'y retrouver
+    printf("     ");
+    for (int c = 0; c < TAILLE_PLATEAU; c++) printf("  %d  ", c);
+    printf("\n     ");
+    for (int c = 0; c < TAILLE_PLATEAU; c++) printf("-----");
+    printf("\n");
+ 
+    for (int l = 0; l < TAILLE_PLATEAU; l++) {
+        printf("  %d |", l); // Numéro de ligne
+ 
+        for (int c = 0; c < TAILLE_PLATEAU; c++) {
+ 
+            // CAS 1 : Le joueur est sur cette case → lettre en vert gras
+            if (jActuel.ligne == l && jActuel.colonne == c) {
+                printf(" \033[1;32m[%c]\033[0m ", jActuel.pseudo[0]);
             }
-            // 2. Sinon, si la case est déjà découverte (estCachee == 0)
-            else if(grille[l][c].estCachee == 0){
-                
-                // --- LES TRESORS ---
-                if(strcmp(grille[l][c].typeContenu, "tresor") == 0) { printf("[💰]"); }
-                
-                // --- LES MONSTRES ---
-                else if(strcmp(grille[l][c].typeContenu, "zombie") == 0) { printf("[🧟]"); }
-                else if(strcmp(grille[l][c].typeContenu, "basilic") == 0) { printf("[🐍]"); }
-                else if(strcmp(grille[l][c].typeContenu, "troll") == 0) { printf("[👹]"); }
-                else if(strcmp(grille[l][c].typeContenu, "harpie") == 0) { printf("[🦅]"); }
-                
-                // --- LES ARMES ANTIQUES ---
-                else if(strcmp(grille[l][c].typeContenu, "epee_feu") == 0) { printf("[🗡️]"); }
-                else if(strcmp(grille[l][c].typeContenu, "baton_controle") == 0) { printf("[🪄]"); }
-                else if(strcmp(grille[l][c].typeContenu, "grimoire") == 0) { printf("[📖]"); }
-                else if(strcmp(grille[l][c].typeContenu, "dague_sommeil") == 0) { printf("[🔪]"); }
-                
-                // --- LES OBJETS MAGIQUES ---
-                else if(strcmp(grille[l][c].typeContenu, "portail") == 0) { printf("[🌀]"); }
-                else if(strcmp(grille[l][c].typeContenu, "totem") == 0) { printf("[🗿]"); }
-                
-                // --- SI LA CASE EST VIDE (Monstre tué) ---
-                else if(strcmp(grille[l][c].typeContenu, "estvide") == 0) { printf("[  ]"); }
+            // CAS 2 : Case déjà révélée → on affiche son contenu
+            else if (grille[l][c].estCachee == 0) {
+ 
+                // Trésors
+                if      (strcmp(grille[l][c].typeContenu, "tresor")        == 0) printf(" [💰] ");
+ 
+                // Monstres
+                else if (strcmp(grille[l][c].typeContenu, "zombie")        == 0) printf(" [🧟] ");
+                else if (strcmp(grille[l][c].typeContenu, "basilic")       == 0) printf(" [🐍] ");
+                else if (strcmp(grille[l][c].typeContenu, "troll")         == 0) printf(" [👹] ");
+                else if (strcmp(grille[l][c].typeContenu, "harpie")        == 0) printf(" [🦅] ");
+ 
+                // Armes antiques
+                else if (strcmp(grille[l][c].typeContenu, "epee_feu")      == 0) printf(" [🗡️] ");
+                else if (strcmp(grille[l][c].typeContenu, "baton_controle")== 0) printf(" [🪄] ");
+                else if (strcmp(grille[l][c].typeContenu, "grimoire")      == 0) printf(" [📖] ");
+                else if (strcmp(grille[l][c].typeContenu, "dague_sommeil") == 0) printf(" [🔪] ");
+ 
+                // Objets magiques
+                else if (strcmp(grille[l][c].typeContenu, "portail")       == 0) printf(" [🌀] ");
+                else if (strcmp(grille[l][c].typeContenu, "totem")         == 0) printf(" [🗿] ");
+ 
+                // Case vide (monstre tué)
+                else if (strcmp(grille[l][c].typeContenu, "estvide")       == 0) printf(" [   ] ");
             }
+            // CAS 3 : Case encore cachée → brouillard en gris
             else {
-                printf("[🎴]"); // Tu peux mettre [?] ou [🚪] ou [🌫️]
+                printf(" \033[90m[🎴]\033[0m ");
             }
-
-
         }
         printf("\n");
     }
+    printf("\n");
 }
