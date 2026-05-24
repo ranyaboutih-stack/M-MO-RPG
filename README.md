@@ -9,7 +9,7 @@ Ce projet a été réalisé dans le cadre de l'UE d'Informatique 2 (préING1). I
 - Sarah
 
 ## Principe du jeu
-Les joueurs explorent un labyrinthe de 5x5 dont les cases sont initialement cachées. Pour remporter la partie, un aventurier doit trouver en premier :
+Les joueurs explorent un labyrinthe de 5x5 dont les cases sont initialement cachées. Pour remporter la partie, un aventurier doit trouver :
 1. Son arme antique (Épée de feu, Bâton de contrôle, Grimoire ou Dague de sommeil).
 2. Un coffre au trésor.
 
