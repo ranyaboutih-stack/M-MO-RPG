@@ -47,7 +47,7 @@ void initialisation(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU]) {
 }
  
 // afficherPlateau : affiche la grille et la position du joueur
-void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel) {
+void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel, Joueur heros[], int nbJoueurs) {
     #ifdef _WIN32
         system("cls");
         SetConsoleOutputCP(65001); 
@@ -94,7 +94,15 @@ void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel
         }
         // Bordure 
         printf("\n  +------+------+------+------+------+\n");
+
     }
-    printf("\n");
+    printf("\n  --- AVENTURIERS ---\n");
+    for (int i = 0; i < nbJoueurs; i++) {
+        printf("  👤 %-10s | Arme: %s | Tresor: %s\n",
+            heros[i].pseudo,
+            heros[i].armeAntiqueTrouvee ? "\033[32m✅\033[0m" : "\033[31m❌\033[0m",
+            heros[i].tresorTrouve       ? "\033[32m✅\033[0m" : "\033[31m❌\033[0m");
+    }
+    printf("  --------------------\n\n");
 }
 

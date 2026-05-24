@@ -94,7 +94,7 @@ int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
         }
         printf("%s s'equipe de l'arme n°%d...\n", mesHeros[tourActuel].pseudo, mesHeros[tourActuel].armeActive);
 
-        afficherPlateau(laGrille, mesHeros[tourActuel]);
+        afficherPlateau(laGrille, mesHeros[tourActuel], mesHeros, nbJoueurs);
 
         int direction = 0;
         int vientDeSeTeleporter = 0;
@@ -204,7 +204,7 @@ int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
 
             // On révèle la carte
             laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].estCachee = 0;
-            afficherPlateau(laGrille, mesHeros[tourActuel]);
+            afficherPlateau(laGrille, mesHeros[tourActuel], mesHeros, nbJoueurs);
 
             char *typeCase = laGrille[mesHeros[tourActuel].ligne][mesHeros[tourActuel].colonne].typeContenu;
 
@@ -334,7 +334,8 @@ int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
         }
     }
 
-    afficherPlateau(laGrille, mesHeros[0]);
+    afficherPlateau(laGrille, mesHeros[0], mesHeros, nbJoueurs);
+
     printf("\n🏆 Bravo a %s pour sa victoire ecrasante ! --- FIN DE LA PARTIE ---\n", mesHeros[tourActuel].pseudo);
 
     // calcul du temps passé à jouer
@@ -380,6 +381,6 @@ int main() {
         choix = lancerPartie(memeEquipe, &nbJoueurs, mesHeros); 
     } while (choix == 1 || choix == 2); 
 
-    printf("\nMerci d'avoir joue ! A la revoyure !\n");
+    printf("\nMerci d'avoir joue !!!\n");
     return 0;
 }
