@@ -34,3 +34,5 @@ Ouvrez un terminal dans le dossier du jeu et exécutez la commande :
 
 ## Exécution
 Une fois le jeu compilé, lancez-le en tapant dans le terminal :
+
+`./jeu`
