@@ -3,7 +3,7 @@
 
 #include "structure.h"
 
-// Déclaration de la fonction qui va sauvegarder les scores
+// declaration de la fonction qui va sauvegarder les scores
 void afficherHistorique();
 void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[], int aAbandonne);
 

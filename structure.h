@@ -1,17 +1,17 @@
 #ifndef STRUCTURE_H
 #define STRUCTURE_H 
  
-// --- CONSTANTES DU JEU (exigence du cahier des charges) ---
+// constante du jeu
 #define TAILLE_PLATEAU 5
 #define NB_CASES (TAILLE_PLATEAU * TAILLE_PLATEAU)
-#define NB_JOUEURS_MAX 4       // Nombre maximum de joueurs
-#define NB_JOUEURS_MIN 2       // Nombre minimum de joueurs
-#define TAILLE_PSEUDO 50       // Taille max d'un pseudo
-#define TAILLE_CONTENU 30      // Taille max du nom d'un contenu
+#define NB_JOUEURS_MAX 4       // Nmb max de joueurs
+#define NB_JOUEURS_MIN 2       // Nombre min de joueurs
+#define TAILLE_PSEUDO 50       // taille max d'un pseudo
+#define TAILLE_CONTENU 30      // taille max du nom d'un contenu
 #define TAILLE_SYMBOLE 10      // Taille max d'un symbole emoji
-#define TAILLE_CLASSE 20       // Taille max d'un nom de classe
-#define NB_ARMES 4             // Nombre d'armes disponibles
-#define NB_HISTORIQUE_MAX 100  // Nombre max de joueurs en historique
+#define TAILLE_CLASSE 20       // taille max d'un nom de classe
+#define NB_ARMES 4             // nb d'armes disponibles
+#define NB_HISTORIQUE_MAX 100  // Nb max de joueurs en historique
  
 typedef struct{
     char pseudo[TAILLE_PSEUDO]; 
