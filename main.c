@@ -1,11 +1,9 @@
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
-#ifdef _WIN32
-#include <windows.h> // Indispensable pour afficher les émojis sur les consoles Windows
-#endif
+#include <unistd.h> // La bibliothèque Linux pour faire des pauses
+
 #include "menu.h"
 #include "structure.h"
 #include "plateau.h"
@@ -21,10 +19,6 @@ void videScanf() {
 // Fonction principale qui gère tout le déroulement d'une partie
 void lancerPartie() {
     time_t debut = time(NULL); // On lance le chrono pour les stats de fin
-
-    #ifdef _WIN32
-    SetConsoleOutputCP(65001); // On force Windows à comprendre l'UTF-8 (pour nos beaux émojis)
-    #endif
 
     afficherHistorique();
 
@@ -195,7 +189,9 @@ void lancerPartie() {
         } else {
             printf("👣 %s avance d'une case...\n", mesHeros[tourActuel].pseudo);
         }
-        Sleep(2000); // L'ordinateur fait une pause de 2000 millisecondes (2 secondes)
+        
+        // 🐧 VERSION LINUX DE LA PAUSE ! 🐧
+        usleep(2000000); // L'ordinateur fait une pause de 2 000 000 microsecondes (2 secondes)
 
         // --- ETAPE 5 : ON DECOUVRE LA CASE ---
         // On vérifie que le joueur est bien DANS le plateau avant de révéler
@@ -349,10 +345,6 @@ void lancerPartie() {
 
 // Le vrai point de départ de notre programme
 int main(){
-    #ifdef _WIN32
-    SetConsoleOutputCP(65001); // On sécurise l'affichage UTF-8 une dernière fois
-    #endif
-
     afficherMenuAccueil();
     lancerPartie();
 
