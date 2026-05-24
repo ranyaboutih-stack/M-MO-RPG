@@ -222,11 +222,14 @@ void videScanf() {
                     printf("🎉 BRAVO ! Tu as repousse le %s ! (La carte reste en place)\n", typeCase);
                     // On ne vide plus la case, elle reste un monstre pour toujours
                     finDeTour = 0; // il a survécu, il continue de jouer
-                } else {
+                } 
+                else {
                     printf("AIE ! Ton arme est inefficace. Tu es mort...\n");
                     // retour a la case depart
                     mesHeros[tourActuel].ligne   = lignesDepart[tourActuel];
                     mesHeros[tourActuel].colonne = colonnesDepart[tourActuel];
+                    mesHeros[tourActuel].armeAntiqueTrouvee = 0;
+                    mesHeros[tourActuel].tresorTrouve = 0;
                     
                     printf(" Le brouillard magique recouvre le labyrinthe...\n");
                     // on cache toutes les case du plateau pour le jeu de memoire
@@ -237,6 +240,9 @@ void videScanf() {
                     }
                     finDeTour = 1; // il est mort -> fin de son tour -> au suivant
                 }
+
+
+                
             }
             // cas 2 : c un tresor
             else if(strcmp(typeCase, "tresor") == 0) {
