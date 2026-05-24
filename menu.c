@@ -14,7 +14,8 @@ int choisirArme() {
     do {
         printf("\nQuelle arme choisis-tu pour avancer ?\n"); 
         printf("1. Bouclier\n2. Torche\n3. Hache\n4. Arc\n"); 
-        printf("Ton choix (tape un chiffre de 1 a 4): "); 
+        printf("0. Abandonner et quitter\n");  
+        printf("Ton choix (tape un chiffre de 0 a 4): "); 
         
         // on récup le retour de scanf pour savoir s'il a réussi à lire un chiffre
         retourScanf = scanf("%d", &choix); 
@@ -24,12 +25,12 @@ int choisirArme() {
             printf("🚫 ERREUR : Tu dois entrer un CHIFFRE !\n");
             // on vide le buffer pour enlever la mauvaise saisie (important)
             while(getchar() != '\n'); 
-            choix = 0; //  force la boucle à continuer
+            choix = -1; //  force la boucle à continuer
         } 
-        else if (choix < 1 || choix > 4) {
+        else if (choix < 0 || choix > 4) {
             printf("🚫 ERREUR : Le chiffre doit etre entre 1 et 4 !\n");
         }
-    } while (choix < 1 || choix > 4); 
+    }while (choix < 0 || choix > 4);
     
     return choix; 
 }

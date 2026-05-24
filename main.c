@@ -88,6 +88,11 @@ int lancerPartie() {
 
         // le joueur choisit avec quelle arme il  veut avance
         mesHeros[tourActuel].armeActive = choisirArme();
+        if (mesHeros[tourActuel].armeActive == 0) {
+            printf("🏳️ %s a abandonne !\n", mesHeros[tourActuel].pseudo);
+            sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 1);
+            return 3;
+        }
         printf("%s s'equipe de l'arme n°%d...\n", mesHeros[tourActuel].pseudo, mesHeros[tourActuel].armeActive);
 
         afficherPlateau(laGrille, mesHeros[tourActuel]);
