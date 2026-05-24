@@ -152,8 +152,8 @@ void lancerPartie() {
                         direction = -1; 
                     } else if (choix == 0) { 
                         // Option de sauvegarde
-                        printf("Sauvegarde en cours...\n");
-                        sauvegarderScores(mesHeros, nbJoueurs, "Aucun");
+                        printf("🏳️ %s a abandonne ! Les autres joueurs remportent la victoire.\n", mesHeros[tourActuel].pseudo);
+                        sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 1);
                         printf("Partie sauvegardee. A bientot !\n");
                         return; // On quitte le jeu proprement
                     } else { 
@@ -314,7 +314,8 @@ void lancerPartie() {
     printf("\n⏱️ Temps de la manche : %d min %d sec.\n", minutes, secondes);
 
     // On sauvegarde le gagnant dans notre fichier score.txt
-    sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo);
+    // On sauvegarde le gagnant dans notre fichier score.txt
+    sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 0);
 
     // --- ETAPE 7 : LE MENU DE FIN ---
     int choixRejouer = 0;

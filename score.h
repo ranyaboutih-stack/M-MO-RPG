@@ -5,6 +5,6 @@
 
 // Déclaration de la fonction qui va sauvegarder les scores
 void afficherHistorique();
-void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[]);
+void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[], int aAbandonne);
 
 #endif

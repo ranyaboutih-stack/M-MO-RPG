@@ -25,7 +25,7 @@ void afficherHistorique() {
 }
 
 // Sauvegarde à la fin
-void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[]) {
+void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[], int aAbandonne) {
     Historique tousLesScores[100];
     int nbInscrits = 0;
 
@@ -42,7 +42,16 @@ void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[]) {
         for(int j = 0 ; j < nbInscrits ; j++) {
             if (strcmp(heros[i].pseudo, tousLesScores[j].pseudo) == 0) {
                 tousLesScores[j].parties += 1;
-                if (strcmp(heros[i].pseudo, pseudoGagnant) == 0) tousLesScores[j].victoires += 1;
+                
+                // --- NOUVELLE LOGIQUE DE VICTOIRE ---
+                if (aAbandonne == 1) {
+                    // Si abandon, tous les autres gagnent
+                    if (strcmp(heros[i].pseudo, pseudoGagnant) != 0) tousLesScores[j].victoires += 1;
+                } else {
+                    // Si victoire normale, seul le gagnant gagne
+                    if (strcmp(heros[i].pseudo, pseudoGagnant) == 0) tousLesScores[j].victoires += 1;
+                }
+                
                 joueurConnu = 1;
                 break;
             }
@@ -50,7 +59,13 @@ void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[]) {
         if(joueurConnu == 0 && nbInscrits < 100) {
             strcpy(tousLesScores[nbInscrits].pseudo, heros[i].pseudo);
             tousLesScores[nbInscrits].parties = 1;
-            tousLesScores[nbInscrits].victoires = (strcmp(heros[i].pseudo, pseudoGagnant) == 0) ? 1 : 0;
+            
+            // --- NOUVELLE LOGIQUE POUR LES NOUVEAUX JOUEURS ---
+            int v = 0;
+            if (aAbandonne == 1 && strcmp(heros[i].pseudo, pseudoGagnant) != 0) v = 1;
+            else if (aAbandonne == 0 && strcmp(heros[i].pseudo, pseudoGagnant) == 0) v = 1;
+            
+            tousLesScores[nbInscrits].victoires = v;
             nbInscrits++;
         }
     }
