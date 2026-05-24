@@ -47,7 +47,7 @@ void sauvegarderScores(Joueur heros[], int nbJoueurs, char pseudoGagnant[]) {
                 break;
             }
         }
-        if(joueurConnu == 0) {
+        if(joueurConnu == 0 && nbInscrits < 100) {
             strcpy(tousLesScores[nbInscrits].pseudo, heros[i].pseudo);
             tousLesScores[nbInscrits].parties = 1;
             tousLesScores[nbInscrits].victoires = (strcmp(heros[i].pseudo, pseudoGagnant) == 0) ? 1 : 0;

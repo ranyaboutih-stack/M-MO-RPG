@@ -2,8 +2,9 @@
 #include "structure.h"
 #include "menu.h" 
 
-void afficherMenuAccueil(){
-    printf("\033[35m ----------------------- BIENVENUE DANS CY-MEMO-RPG -------------------------\033[0m\n\n") ; 
+void afficherMenuAccueil() {
+    // Le code \033[35m met le texte en violet, et \033[0m remet la couleur par défaut
+    printf("\033[35m ----------------------- BIENVENUE DANS CY-MEMO-RPG -------------------------\033[0m\n\n"); 
 }
 
 int choisirArme() { 
@@ -26,32 +27,10 @@ int choisirArme() {
             choix = 0; // On force la boucle à continuer
         } 
         else if (choix < 1 || choix > 4) {
-            printf("🚫 ERREUR : Le chiffre doit être entre 1 et 4 !\n");
+            printf("🚫 ERREUR : Le chiffre doit etre entre 1 et 4 !\n");
         }
     } while (choix < 1 || choix > 4); 
     
     return choix; 
-}
-
-int choisirAction(){
-    int choix = 0 ; 
-
-    do {
-        printf(" -------- C EST TON TOUR --------\n"); 
-        printf("tu veux faire quoi ?\n");
-        printf("1. me deplacer \n"); 
-        printf("2. combattre \n"); 
-        printf("3. quitter le jeu \n");
-        printf("Ton choix (tape 1, 2 ou 3) :  ");
-
-        scanf("%d", &choix); 
-
-        if(choix < 1 || choix >3 ){
-            printf("ERREURs 404 veuiller taper 1, 2 ou 3 ");
-
-        }
-    }while(choix <1 || choix>3) ; 
-
-    return choix ; 
 }
 

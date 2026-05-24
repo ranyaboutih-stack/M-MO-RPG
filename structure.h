@@ -2,8 +2,8 @@
 #define STRUCTURE_H 
  
 // --- CONSTANTES DU JEU (exigence du cahier des charges) ---
-#define TAILLE_PLATEAU 5       // Taille du labyrinthe (5x5)
-#define NB_CASES 25            // Nombre total de cases (5x5)
+#define TAILLE_PLATEAU 5
+#define NB_CASES (TAILLE_PLATEAU * TAILLE_PLATEAU)
 #define NB_JOUEURS_MAX 4       // Nombre maximum de joueurs
 #define NB_JOUEURS_MIN 2       // Nombre minimum de joueurs
 #define TAILLE_PSEUDO 50       // Taille max d'un pseudo

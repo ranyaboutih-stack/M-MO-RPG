@@ -3,7 +3,6 @@
 #include "logique.h"
 #include "structure.h"
 
-
 // 1. Fonction qui gère les règles du combat
 // Renvoie 1 si le joueur gagne, 0 s'il perd
 int resoudreCombat(char monstre[], int arme) {
@@ -15,24 +14,29 @@ int resoudreCombat(char monstre[], int arme) {
 }
 
 // 2. Fonction qui gère tout l'échange du Totem
-
-void executerTotem(Case grille[5][5], Joueur heros[], int tourActuel) {
+void executerTotem(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur heros[], int tourActuel) {
     int l2, c2;
+    int check_l, check_c;
     printf("\n🗿 TOTEM DE TRANSMUTATION ! Ton tour s'arrete ici.\n");
 
-    // Boucle de sécurité anti-crash
+    // Boucle de sécurité anti-crash (avec vérification du scanf)
     do {
-        printf("Choisis une case CACHEE avec laquelle echanger (Ligne 0-4) : ");
-        scanf("%d", &l2);
-        printf("Choisis une case CACHEE avec laquelle echanger (Colonne 0-4) : ");
-        scanf("%d", &c2);
+        printf("Choisis une case CACHEE avec laquelle echanger (Ligne 0-%d) : ", TAILLE_PLATEAU - 1);
+        check_l = scanf("%d", &l2);
+        // On vide le buffer pour éviter les bugs si on tape des lettres
+        while(getchar() != '\n');
+
+        printf("Choisis une case CACHEE avec laquelle echanger (Colonne 0-%d) : ", TAILLE_PLATEAU - 1);
+        check_c = scanf("%d", &c2);
+        while(getchar() != '\n');
         
-        if(l2 < 0 || l2 > 4 || c2 < 0 || c2 > 4) {
-            printf("🚫 Erreur : Les coordonnees doivent etre entre 0 et 4 !\n");
+        if(check_l != 1 || check_c != 1 || l2 < 0 || l2 >= TAILLE_PLATEAU || c2 < 0 || c2 >= TAILLE_PLATEAU) {
+            printf("🚫 Erreur : Les coordonnees doivent etre des chiffres entre 0 et %d !\n", TAILLE_PLATEAU - 1);
+            l2 = -1; // Pour forcer la boucle à recommencer
         } else if (grille[l2][c2].estCachee == 0) {
             printf("🚫 Erreur : Tu ne peux pas choisir une case deja revelee !\n");
         }
-    } while (l2 < 0 || l2 > 4 || c2 < 0 || c2 > 4 || grille[l2][c2].estCachee == 0);
+    } while (l2 < 0 || l2 >= TAILLE_PLATEAU || c2 < 0 || c2 >= TAILLE_PLATEAU || grille[l2][c2].estCachee == 0);
 
     // Échange des cases
     Case temp = grille[heros[tourActuel].ligne][heros[tourActuel].colonne];
@@ -45,23 +49,27 @@ void executerTotem(Case grille[5][5], Joueur heros[], int tourActuel) {
     heros[tourActuel].armeAntiqueTrouvee = 0;
     heros[tourActuel].tresorTrouve = 0;
 
-    // Retour à la base obligatoire
+    // Retour à la base obligatoire (les 4 bords)
     if(tourActuel == 0) { 
-        heros[tourActuel].ligne = -1; heros[tourActuel].colonne = 2; 
+        heros[tourActuel].ligne = -1; 
+        heros[tourActuel].colonne = TAILLE_PLATEAU / 2; 
     }
     else if(tourActuel == 1) { 
-        heros[tourActuel].ligne = 5; heros[tourActuel].colonne = 2; 
+        heros[tourActuel].ligne = TAILLE_PLATEAU; 
+        heros[tourActuel].colonne = TAILLE_PLATEAU / 2; 
     }
     else if(tourActuel == 2) { 
-        heros[tourActuel].ligne = 2; heros[tourActuel].colonne = -1; 
+        heros[tourActuel].ligne = TAILLE_PLATEAU / 2; 
+        heros[tourActuel].colonne = -1; 
     }
     else { 
-        heros[tourActuel].ligne = 2; heros[tourActuel].colonne = 5; 
+        heros[tourActuel].ligne = TAILLE_PLATEAU / 2; 
+        heros[tourActuel].colonne = TAILLE_PLATEAU; 
     }
 
     // On recache tout le plateau
-    for(int l = 0; l < 5; l++) {
-        for(int c = 0; c < 5; c++) {
+    for(int l = 0; l < TAILLE_PLATEAU; l++) {
+        for(int c = 0; c < TAILLE_PLATEAU; c++) {
             grille[l][c].estCachee = 1;
         }
     }
