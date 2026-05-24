@@ -25,16 +25,12 @@ Conformément au cahier des charges, notre projet intègre :
 - **Blocage :** Gestion automatique de la fin de tour si un joueur se retrouve cerné par des cases déjà découvertes.
 
 ## Compilation
-Un `Makefile` est fourni pour simplifier la compilation du projet.
-Ouvrez un terminal dans ce dossier et exécutez la commande correspondante à votre système :
+Un `Makefile` est fourni pour simplifier la compilation du projet sous un environnement Linux/Unix.
+Ouvrez un terminal dans le dossier du jeu et exécutez la commande :
 
-- **Sous Linux / Mac (ou GitHub Codespaces) :** tapez `make`
-- **Sous Windows :** tapez `mingw32-make`
+`make`
 
 *(Note : Si vous ne disposez pas de l'outil make, vous pouvez compiler manuellement avec la commande `gcc -Wall *.c -o jeu`)*
 
 ## Exécution
-Une fois compilé, lancez le jeu en tapant :
-
-- **Sous Linux / Mac :** `./jeu`
-- **Sous Windows :** `.\jeu.exe`
+Une fois le jeu compilé, lancez-le en tapant dans le terminal :
