@@ -195,7 +195,7 @@ int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
         }
         
         // version linux de la pause
-        usleep(2000000); // L'ordi fait une pause de 2 000 000 microsecondes (=2 secondes)
+        usleep(4000000); // L'ordi fait une pause de 4 000 000 microsecondes (=4 secondes)
 
         // etape 5 : on decouvre la case 
         // verif que le joueur est bien DANS le plateau avant de révéler
