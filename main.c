@@ -17,7 +17,7 @@ void videScanf() {
 }
 
 // Fonction principale qui gère tout le déroulement d'une partie
-void lancerPartie() {
+int lancerPartie() {
     time_t debut = time(NULL); // On lance le chrono pour les stats de fin
 
     afficherHistorique();
@@ -334,21 +334,18 @@ void lancerPartie() {
             printf("🚫 Choix invalide, on se concentre : entre 1, 2 ou 3.\n");
             choixRejouer = 0;
         }
-    } while(choixRejouer < 1 || choixRejouer > 3);
+    } while(choixRejouer == 0);
+    return checkRejouer ;
 
-    if(choixRejouer == 1) {
-        lancerPartie(); // La fonction s'appelle elle-même : Recursivité !
-    } else if(choixRejouer == 2) {
-        lancerPartie();
-    }
-    // Si choix == 3, la fonction s'arrête et on retourne au main()
 }
 
 // Le vrai point de départ de notre programme
-int main(){
-    afficherMenuAccueil();
-    lancerPartie();
+int main() {
+    int choix;
+    do {
+        choix = lancerPartie(); // La fonction nous dit ce qu'elle veut faire
+    } while (choix == 1 || choix == 2); 
 
-    printf("\nMerci d'avoir joue a CY-MEMO-RPG ! A la revoyure !\n");
-    return 0; // Tout s'est bien passé
+    printf("\nMerci d'avoir joue ! A la revoyure !\n");
+    return 0;
 }
