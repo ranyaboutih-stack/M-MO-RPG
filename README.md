@@ -4,9 +4,9 @@
 Ce projet a été réalisé dans le cadre de l'UE d'Informatique 2 (préING1). Il s'agit d'un jeu de rôle et de mémoire (Memory-RPG) multijoueur (2 à 4 joueurs) développé en langage C.
 
 **Équipe (Trinôme) :**
-- Ranya
-- Safa
 - Sarah
+- Safa
+- Ranya
 
 ## Principe du jeu
 Les joueurs explorent un labyrinthe de 5x5 dont les cases sont initialement cachées. Pour remporter la partie, un aventurier doit trouver :

@@ -352,7 +352,7 @@ int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
     int checkRejouer;
     do {
         printf("\n--- QUE VOULEZ-VOUS FAIRE MAINTENANT ? ---\n");
-        printf("1. Rejouer \n");
+        printf("1. Rejouer avec la meme equipe \n");
         printf("2. Retour au menu principal \n");
         printf("3. Quitter le jeu et aller dormir\n");
         printf("Votre choix : ");
