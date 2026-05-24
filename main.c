@@ -179,7 +179,7 @@ int lancerPartie() {
                         mesHeros[tourActuel].colonne++; mouvementValide = 1;
                     } else { printf("🛑 Aie ! Tu te cognes contre le mur Est.\n"); }
                 } else { 
-                    printf("🚫 Direction inconnue. Choisis 1, 2, 3 ou 4.\n"); 
+                    printf("🚫 Choix inconnue. Choisis 0, 1, 2, 3 ou 4.\n"); 
                 }
             } while (mouvementValide == 0);
         }
