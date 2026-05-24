@@ -58,10 +58,9 @@ void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel
         system("clear");
     #endif
  
-    // En-tête du tour
-    printf("\n====================================\n");
-    printf("   TOUR DE : %s\n", jActuel.pseudo);
-    printf("====================================\n\n");
+    printf("\n========================================\n");
+    printf("       TOUR DE : %s\n", jActuel.pseudo);
+    printf("========================================\n\n");
  
     // numéro de colonnes pour aider les joueurs à se repérer
     printf("     ");
@@ -77,39 +76,31 @@ void afficherPlateau(Case grille[TAILLE_PLATEAU][TAILLE_PLATEAU], Joueur jActuel
  
             // 1er cas: Le joueur est sur cette case -> lettre de son pseudo en vert gras
             if (jActuel.ligne == l && jActuel.colonne == c) {
-                printf(" \033[1;32m[%c]\033[0m ", jActuel.pseudo[0]);
+                // On met 2 espaces à la fin car une lettre est plus fine qu'un emoji
+                printf(" \033[1;32m[%c]\033[0m  |", jActuel.pseudo[0]);
             }
-            // 2e cas case déjà révélée -> on affiche son contenu (emojis)
+            // 2e cas: case révélée
             else if (grille[l][c].estCachee == 0) {
- 
-                // tresors
-                if      (strcmp(grille[l][c].typeContenu, "tresor")        == 0) printf(" [💰] ");
- 
-                // monstres
-                else if (strcmp(grille[l][c].typeContenu, "zombie")        == 0) printf(" [🧟] ");
-                else if (strcmp(grille[l][c].typeContenu, "basilic")       == 0) printf(" [🐍] ");
-                else if (strcmp(grille[l][c].typeContenu, "troll")         == 0) printf(" [👹] ");
-                else if (strcmp(grille[l][c].typeContenu, "harpie")        == 0) printf(" [🦅] ");
- 
-                // armes antiques (Correction du Bâton pour coller au main.c)
-                else if (strcmp(grille[l][c].typeContenu, "epee_feu")      == 0) printf(" [🗡️] ");
-                else if (strcmp(grille[l][c].typeContenu, "baton_controle")== 0) printf(" [⚡] ");
-                else if (strcmp(grille[l][c].typeContenu, "grimoire")      == 0) printf(" [📖] ");
-                else if (strcmp(grille[l][c].typeContenu, "dague_sommeil") == 0) printf(" [🔪] ");
- 
-                // objets magique
-                else if (strcmp(grille[l][c].typeContenu, "portail")       == 0) printf(" [🌀] ");
-                else if (strcmp(grille[l][c].typeContenu, "totem")         == 0) printf(" [🗿] ");
- 
-                // Case vide (sécurite/defensif)
-                else if (strcmp(grille[l][c].typeContenu, "estvide")       == 0) printf(" [   ] ");
+                if      (strcmp(grille[l][c].typeContenu, "tresor")         == 0) printf(" [💰] |");
+                else if (strcmp(grille[l][c].typeContenu, "zombie")         == 0) printf(" [🧟] |");
+                else if (strcmp(grille[l][c].typeContenu, "basilic")        == 0) printf(" [🐍] |");
+                else if (strcmp(grille[l][c].typeContenu, "troll")          == 0) printf(" [👹] |");
+                else if (strcmp(grille[l][c].typeContenu, "harpie")         == 0) printf(" [🦅] |");
+                else if (strcmp(grille[l][c].typeContenu, "epee_feu")       == 0) printf(" [🗡️] |");
+                else if (strcmp(grille[l][c].typeContenu, "baton_controle") == 0) printf(" [🦯] |");
+                else if (strcmp(grille[l][c].typeContenu, "grimoire")       == 0) printf(" [📖] |");
+                else if (strcmp(grille[l][c].typeContenu, "dague_sommeil")  == 0) printf(" [🔪] |");
+                else if (strcmp(grille[l][c].typeContenu, "portail")        == 0) printf(" [🌀] |");
+                else if (strcmp(grille[l][c].typeContenu, "totem")          == 0) printf(" [🗿] |");
+                else if (strcmp(grille[l][c].typeContenu, "estvide")        == 0) printf(" [  ] |"); 
             }
-            // 3e cas: Case encore cachée -> brouillard en gris
+            // 3e cas: brouillard de guerre
             else {
-                printf(" \033[90m[🎴]\033[0m ");
+                printf(" \033[90m[🎴]\033[0m |");
             }
         }
-        printf("\n");
+        // bordure basse de la ligne
+        printf("\n  +------+------+------+------+------+\n");
     }
     printf("\n");
 }
