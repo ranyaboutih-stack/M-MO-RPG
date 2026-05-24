@@ -28,7 +28,7 @@ int choisirArme() {
             choix = -1; //  force la boucle à continuer
         } 
         else if (choix < 0 || choix > 4) {
-            printf("🚫 ERREUR : Le chiffre doit etre entre 1 et 4 !\n");
+            printf("🚫 ERREUR : Le chiffre doit etre entre 0 et 4 !\n");
         }
     }while (choix < 0 || choix > 4);
     
