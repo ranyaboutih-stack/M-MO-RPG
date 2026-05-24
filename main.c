@@ -17,7 +17,7 @@ void videScanf() {
 }
 
 // notre fonction principale qui gère tout le déroulement d'une partie
-    int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
+int lancerPartie(int memeEquipe, int *p_nbJoueurs, Joueur mesHeros[]) {
     time_t debut = time(NULL); // On lance le chrono pour les stats de fin
     int s;
     int nbJoueurs = *p_nbJoueurs; // Copie locale pour ne pas avoir à modifier la suite de ton code
@@ -45,8 +45,7 @@ void videScanf() {
         }
     }
 
-        
-    // REINITIALISATION (Même équipe ou pas, on doit vider l'inventaire tout replacer replacer) 
+    // REINITIALISATION (Même équipe ou pas, on doit vider l'inventaire et tout replacer) 
     int lignesDepart[4]   = {-1, TAILLE_PLATEAU, 2, 2};
     int colonnesDepart[4] = {2, 2, -1, TAILLE_PLATEAU};
 
@@ -59,8 +58,7 @@ void videScanf() {
     }
     printf("\n--- L'equipe est prete ! Le jeu commence ! ---\n");
 
-        
-    // expkication des quêtes de chacun
+    // explication des quêtes de chacun
     char *nomsArmes[4]       = {"Epee de feu [🗡️]", "Baton de controle [⚡]", "Grimoire [📖]", "Dague de sommeil [🔪]"};
     char *nomsClasses[4]     = {"Guerrier", "Ranger", "Magicien", "Voleur"};
     char *armesRecherchees[4]= {"epee_feu", "baton_controle", "grimoire", "dague_sommeil"};
@@ -87,11 +85,11 @@ void videScanf() {
         printf(" C'est au tour de %s !\n", mesHeros[tourActuel].pseudo);
         printf("====================================\n");
 
-        // le joueur choisit avec quelle arme il  veut avance
+        // le joueur choisit avec quelle arme il veut avancer
         mesHeros[tourActuel].armeActive = choisirArme();
         if (mesHeros[tourActuel].armeActive == 0) {
             printf("🏳️ %s a abandonne !\n", mesHeros[tourActuel].pseudo);
-            sauvegarderScores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 1);
+            saved_scores(mesHeros, nbJoueurs, mesHeros[tourActuel].pseudo, 1);
             return 3;
         }
         printf("%s s'equipe de l'arme n°%d...\n", mesHeros[tourActuel].pseudo, mesHeros[tourActuel].armeActive);
@@ -240,9 +238,6 @@ void videScanf() {
                     }
                     finDeTour = 1; // il est mort -> fin de son tour -> au suivant
                 }
-
-
-                
             }
             // cas 2 : c un tresor
             else if(strcmp(typeCase, "tresor") == 0) {
@@ -299,7 +294,32 @@ void videScanf() {
             finDeTour = 0; // le joueur est au bord, son tour continue pour qu'il entre
         }
 
-        // changement de joueur (on passe au joueur suivant que si la variable finDeTour est passée à 1 (donc s'il est mort))
+        // --- NOUVELLE VÉRIFICATION : LE JOUEUR EST-IL BLOQUÉ ? ---
+        if (finDeTour == 0 && jeuTermine == 0) {
+            if (estBloque(laGrille, mesHeros[tourActuel].ligne, mesHeros[tourActuel].colonne) == 1) {
+                printf("\n😵 Oh non ! Il n'y a plus aucune case cachee autour de %s !\n", mesHeros[tourActuel].pseudo);
+                printf("Tu es bloque ! Le brouillard magique te renvoie au point de depart...\n");
+                
+                // Retour à la case départ (comme pour la mort)
+                mesHeros[tourActuel].ligne   = lignesDepart[tourActuel];
+                mesHeros[tourActuel].colonne = colonnesDepart[tourActuel];
+                
+                // On vide l'inventaire
+                mesHeros[tourActuel].armeAntiqueTrouvee = 0;
+                mesHeros[tourActuel].tresorTrouve = 0;
+                
+                // On cache toutes les cases du plateau
+                for(int l = 0; l < TAILLE_PLATEAU; l++) {
+                    for(int c = 0; c < TAILLE_PLATEAU; c++) {
+                        laGrille[l][c].estCachee = 1;
+                    }
+                }
+                finDeTour = 1; // Fin de son tour, on va passer au joueur suivant
+            }
+        }
+        // ---------------------------------------------------------
+
+        // changement de joueur (on passe au joueur suivant que si la variable finDeTour est passée à 1 (donc s'il est mort ou bloqué))
         if (jeuTermine == 0 && finDeTour == 1) {
             tourActuel = (tourActuel + 1) % nbJoueurs;
         }
@@ -346,7 +366,6 @@ void videScanf() {
         }
     } while(choixRejouer == 0);
     return choixRejouer;
-
 }
 
 // le vrai point de départ de notre programme
